@@ -1,17 +1,35 @@
 .wrapper {
   position: relative;
   width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* .boardArea をクロス軸（横方向）中央に配置する。
+     width:100%+max-width+margin:auto の組み合わせは、100%指定が
+     先に全幅を確定させてしまい auto マージンが0に解決されるため
+     中央寄せに失敗する（実機検証で判明）。align-items:center を
+     親側に指定する方が確実。 */
+  align-items: center;
+}
+
+/* カードグリッドの表示領域。GameHeader分を除いた残り全体を使い、
+   左右には「カード1枚分」程度の余白を持たせて広がりすぎを防ぐ。
+   実際の列数・カードサイズは GameBoard.tsx が実測して算出する。 */
+.boardArea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: min(90vw, 1300px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px 0 16px;
 }
 
 .board {
   display: grid;
-  /* 列数は auto-fit + minmax の下限側で決まる。下限を画面幅に応じて
-     clamp することで、モバイルでは列数を確保しつつ、広い画面では
-     カード自体を大きく表示する。上限を 1fr にして余白を各カードに
-     均等配分する（固定pxを上限にすると列数計算にそれが使われて
-     列数が減ってしまうため 1fr にしている） */
-  grid-template-columns: repeat(auto-fit, minmax(clamp(70px, 11vw, 160px), 1fr));
   justify-content: center;
-  gap: clamp(8px, 1.6vw, 18px);
+  align-content: center;
 }
-

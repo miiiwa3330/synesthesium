@@ -1,11 +1,20 @@
 "use client";
 
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Card, { CardData } from "./Card";
 import GameHeader from "./GameHeader";
 import GameResult from "./GameResult";
 import { shuffle } from "@/lib/shuffle";
 import { useMemoryMatch } from "@/lib/useMemoryMatch";
+import { computeGridFit } from "@/lib/gridFit";
 import styles from "./GameBoard.module.css";
 
 type GameBoardProps = {
@@ -109,6 +118,38 @@ export default function GameBoard({
     onComplete: handleComplete,
   });
 
+  // ===== カード表示エリアの実測サイズに合わせて、列数・カードサイズを算出 =====
+  // ゲーム中はスクロールさせない方針のため、CSSのみの可変グリッドではなく
+  // 実際の表示領域(幅・高さ)を測って「はみ出さない最大サイズ」を計算する。
+  const boardAreaRef = useRef<HTMLDivElement>(null);
+  const [areaSize, setAreaSize] = useState({ width: 0, height: 0 });
+
+  useLayoutEffect(() => {
+    const el = boardAreaRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setAreaSize({ width: rect.width, height: rect.height });
+  }, []);
+
+  useEffect(() => {
+    const el = boardAreaRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      setAreaSize({ width, height });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const gap = Math.max(6, Math.min(16, areaSize.width * 0.012));
+  const { columns, cardWidth } = useMemo(
+    () => computeGridFit(cards.length, areaSize.width, areaSize.height, { gap }),
+    [cards.length, areaSize.width, areaSize.height, gap]
+  );
+
   return (
     <div className={`${styles.wrapper} ${theme ? `theme-${theme}` : ""}`}>
       <GameHeader
@@ -119,18 +160,26 @@ export default function GameBoard({
         backLink={backLink}
       />
 
-      <div className={styles.board}>
-        {cards.map((card) => (
-          <Card
-            key={card.uid}
-            card={card}
-            flipped={states[card.uid] === "flipped"}
-            matched={states[card.uid] === "matched"}
-            onClick={flip}
-            revealOnFlip={revealOnFlip}
-            frontIcon={frontIcon}
-          />
-        ))}
+      <div className={styles.boardArea} ref={boardAreaRef}>
+        <div
+          className={styles.board}
+          style={{
+            gridTemplateColumns: `repeat(${columns}, ${cardWidth}px)`,
+            gap: `${gap}px`,
+          }}
+        >
+          {cards.map((card) => (
+            <Card
+              key={card.uid}
+              card={card}
+              flipped={states[card.uid] === "flipped"}
+              matched={states[card.uid] === "matched"}
+              onClick={flip}
+              revealOnFlip={revealOnFlip}
+              frontIcon={frontIcon}
+            />
+          ))}
+        </div>
       </div>
 
       {isCleared && (

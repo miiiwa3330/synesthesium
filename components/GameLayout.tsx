@@ -63,9 +63,9 @@ export default function GameLayout({
         </div>
       )}
 
-      {/* ゲーム画面 */}
-      <div style={{ minHeight: "calc(100vh - 80px)", width: "100%", display: scene === "game" ? "flex" : "none", alignItems: "center", justifyContent: "center", padding: "24px" }}>
-        <div className="screen active" id="game-screen">
+      {/* ゲーム画面（スクロールさせず、画面サイズにカードを合わせる） */}
+      <div style={{ height: "100dvh", width: "100%", display: scene === "game" ? "flex" : "none", flexDirection: "column", overflow: "hidden" }}>
+        <div className="screen active" id="game-screen" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           {children}
         </div>
       </div>

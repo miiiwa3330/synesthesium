@@ -148,9 +148,8 @@ button:focus-visible {
 #game-screen {
   position: relative;
   width: 100%;
-  max-width: min(96vw, 1600px);
-  /* 親要素（GameLayoutのゲーム画面ラッパー）側で既に24pxのpaddingを
-     持っているため、ここで重ねて狭めない */
+  /* .screen の共通padding(44px 40px)は「カード状パネル」の見た目用。
+     ゲーム画面はパネル背景ごと外しているのでpaddingも打ち消す */
   padding: 0;
   overflow: hidden;
   background: transparent;
@@ -158,13 +157,20 @@ button:focus-visible {
   box-shadow: none;
 }
 
+/* ゲーム中は常に見える固定ヘッダーとして表示する */
 .game-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
   flex-wrap: wrap;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 14px clamp(16px, 4vw, 32px);
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 .game-info {
