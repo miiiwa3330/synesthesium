@@ -3,15 +3,16 @@
 Google 検索に載せるための手順です。
 **コード対応（①）は完了済み。検索に載せるには ②〜⑥ の手動作業が必要です。**
 
-> 📍 本番URL: `lib/site.ts` の `siteUrl` が正典（現在 `https://synesthesium-card-game.miiiwa.workers.dev`）
+> 📍 本番URL: `lib/site.ts` の `siteUrl` が正典（`https://synesthesium-card-game.miiiwa.workers.dev`）
 > ホスティング: **Cloudflare Workers（Static Assets / `output: "export"` の静的書き出し）**
+> `wrangler.jsonc` の Worker名も `synesthesium-card-game` に統一済み（旧名 `vegetable-card-game`
+> からの移行）。
 >
-> ⚠️ **要確認**: `wrangler.jsonc` の Worker名は `vegetable-card-game` になっており、
-> そのままだとデプロイ先のURLは `https://vegetable-card-game.miiiwa.workers.dev` になる。
-> `lib/site.ts` の `siteUrl`（`synesthesium-card-game...`）と一致していない場合、
-> canonical / sitemap / robots / OGP絶対URL がすべて実際のデプロイ先と異なるドメインを
-> 指してしまう。Cloudflareダッシュボードで実際のWorker名/カスタムドメインを確認し、
-> `wrangler.jsonc` の `name` と `lib/site.ts` の `siteUrl` を一致させてから次回デプロイすること。
+> ⚠️ **初回デプロイ時の注意**: Worker名を変更すると `wrangler deploy` は
+> **新しいWorker** `synesthesium-card-game` を作成する（既存の `vegetable-card-game`
+> Workerは自動的には消えない）。旧Workerが本番稼働中だった場合は、
+> Cloudflareダッシュボードで旧Workerを削除するか、新URLへリダイレクトを設定すること
+> （下記③参照）。
 
 このプロジェクトは1ゲームのサイトではなく、**7種類のゲームを束ねたポータル**です
 （`app/vegetable` `app/sound` `app/color` `app/language` `app/morse` `app/rhythm`
