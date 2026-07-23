@@ -1,21 +1,16 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./Header.module.css";
-
-const gameLinks = [
-  { name: "野菜神経衰弱", url: "/vegetable" },
-  { name: "音階神経衰弱", url: "/sound" },
-  { name: "色覚神経衰弱", url: "/color" },
-  { name: "言語神経衰弱", url: "/language" },
-  { name: "モールス神経衰弱", url: "/morse" },
-  { name: "リズム感神経衰弱", url: "/rhythm" },
-  { name: "知識神経衰弱", url: "/knowledge" },
-];
+import { GAMES } from "@/lib/gameMeta";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpenRef = useRef(false);
 
   const toggleMenu = useCallback(() => {
     setMenuOpen((prev) => !prev);
@@ -23,6 +18,45 @@ export default function Header() {
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
+  }, []);
+
+  // 開いたら最初のリンクへ、閉じたらトリガーボタンへフォーカスを移す
+  // （初回マウント時に閉じた状態から始まるため、実際に閉じた場合のみ戻す）
+  useEffect(() => {
+    if (menuOpen) {
+      wasOpenRef.current = true;
+      firstLinkRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      burgerRef.current?.focus();
+    }
+  }, [menuOpen]);
+
+  // Escapeキーでメニューを閉じる
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen, closeMenu]);
+
+  // メニュー内でTabキーがループするようにする（フォーカストラップ）
+  const handleMenuKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key !== "Tab" || !menuRef.current) return;
+    const focusable = menuRef.current.querySelectorAll<HTMLElement>("a[href]");
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }, []);
 
   return (
@@ -35,9 +69,10 @@ export default function Header() {
 
         {/* ハンバーガーボタン */}
         <button
+          ref={burgerRef}
           className={`${styles.burger} ${menuOpen ? styles.burgerOpen : ""}`}
           onClick={toggleMenu}
-          aria-label="メニューを開く"
+          aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"}
           aria-expanded={menuOpen}
         >
           <span className={styles.burgerLine} />
@@ -50,15 +85,16 @@ export default function Header() {
       {menuOpen && (
         <>
           <div className={styles.overlay} onClick={closeMenu} />
-          <nav className={styles.menu}>
+          <nav className={styles.menu} ref={menuRef} onKeyDown={handleMenuKeyDown}>
             <p className={styles.menuTitle}>ゲーム一覧</p>
             <ul className={styles.menuList}>
-              {gameLinks.map((game) => (
-                <li key={game.url}>
+              {GAMES.map((game, i) => (
+                <li key={game.slug}>
                   <Link
-                    href={game.url}
+                    href={`/${game.slug}`}
                     className={styles.menuLink}
                     onClick={closeMenu}
+                    ref={i === 0 ? firstLinkRef : undefined}
                   >
                     {game.name}
                   </Link>
