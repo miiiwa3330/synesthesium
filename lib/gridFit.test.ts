@@ -46,27 +46,40 @@ describe("computeGridFit", () => {
     expect(result.cardWidth).toBeGreaterThan(0);
   });
 
-  it("leaves an equal margin on all four sides (not just width- or height-snug)", () => {
-    // 縦に余裕がある横長コンテナ: 素朴な最大化だと上下の余白が
-    // 大きく残り、左右とズレて見えてしまうケース
-    const { columns, cardWidth, cardHeight } = computeGridFit(16, 390, 700, { gap: 10 });
-    const rows = Math.ceil(16 / columns);
+  it("balances margins on all four sides when doing so costs little card size", () => {
+    // 実機のスマホ相当（枚数・画面比のバランスが良く、均等化の
+    // コストが小さいケース）: 均等な余白の解が採用されるはず
+    const { columns, cardWidth, cardHeight } = computeGridFit(50, 390, 717, { gap: 10 });
+    const rows = Math.ceil(50 / columns);
     const marginX = (390 - (columns * cardWidth + (columns - 1) * 10)) / 2;
-    const marginY = (700 - (rows * cardHeight + (rows - 1) * 10)) / 2;
+    const marginY = (717 - (rows * cardHeight + (rows - 1) * 10)) / 2;
 
     expect(marginX).toBeGreaterThanOrEqual(-0.01);
     expect(marginY).toBeGreaterThanOrEqual(-0.01);
-    expect(Math.abs(marginX - marginY)).toBeLessThan(0.5);
+    expect(Math.abs(marginX - marginY)).toBeLessThan(1);
   });
 
-  it("leaves an equal margin on all four sides for a wide, short container too", () => {
-    const { columns, cardWidth, cardHeight } = computeGridFit(16, 1600, 500, { gap: 12 });
-    const rows = Math.ceil(16 / columns);
-    const marginX = (1600 - (columns * cardWidth + (columns - 1) * 12)) / 2;
-    const marginY = (500 - (rows * cardHeight + (rows - 1) * 12)) / 2;
+  it("prioritizes card size over near-symmetry when equalizing margins would shrink cards a lot", () => {
+    // 縦に大きく余裕がある横長コンテナ + 少数のカード: 余白を完全に
+    // 揃えようとすると大幅にカードが縮む（PCで「カードが小さい」と
+    // 感じられた原因）。この場合はサイズを優先し、素朴な最大化に近い
+    // 結果を返すべき
+    const symmetryForced = computeGridFit(16, 390, 700, {
+      gap: 10,
+      symmetryTolerance: 0, // どれだけ縮んでも均等な解があれば必ず採用する
+    });
+    const sizePrioritized = computeGridFit(16, 390, 700, { gap: 10 });
 
-    expect(marginX).toBeGreaterThanOrEqual(-0.01);
-    expect(marginY).toBeGreaterThanOrEqual(-0.01);
-    expect(Math.abs(marginX - marginY)).toBeLessThan(0.5);
+    expect(sizePrioritized.cardWidth).toBeGreaterThan(symmetryForced.cardWidth * 1.2);
+  });
+
+  it("still fits within the container even when prioritizing size over symmetry", () => {
+    const { columns, cardWidth, cardHeight } = computeGridFit(16, 390, 700, { gap: 10 });
+    const rows = Math.ceil(16 / columns);
+    const totalWidth = columns * cardWidth + (columns - 1) * 10;
+    const totalHeight = rows * cardHeight + (rows - 1) * 10;
+
+    expect(totalWidth).toBeLessThanOrEqual(390 + 0.01);
+    expect(totalHeight).toBeLessThanOrEqual(700 + 0.01);
   });
 });

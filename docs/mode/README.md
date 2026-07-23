@@ -24,7 +24,7 @@
   - `vegetable` / `color` / `language` / `morse` / `knowledge` は固定の `cardDefinitions`（`lib/*.ts`）をそのまま渡す
   - `sound` / `rhythm` は「開始」時に選択内容（音・組数）から `initialDeck` を組み立てて渡し、`revealOnFlip={false}` を指定してめくった瞬間には中身を見せない（音を聴いて当てるゲーム性を維持するため）
 - 「2枚めくる→判定→揃った数を数える→クリア検知」という神経衰弱のコアロジックは、`lib/useMemoryMatch.ts` に共通化されており、`GameBoard` が内部で利用している（各モードのコンポーネントから直接呼ぶ必要はない）
-- ゲーム中はスクロールしない設計。`lib/gridFit.ts` が表示領域の実測サイズ・カード枚数から、はみ出さずかつ上下左右の余白が均等になる列数・カードサイズを計算し、`GameBoard.tsx` が `ResizeObserver` で画面サイズの変化にも追従する
+- ゲーム中はスクロールしない設計。`lib/gridFit.ts` が表示領域の実測サイズ・カード枚数から、はみ出さない最大サイズの列数・カードサイズを計算し、`GameBoard.tsx` が `ResizeObserver` で画面サイズの変化にも追従する。上下左右の余白は「揃えるコストが小さい場合」だけ均等化し（`symmetryTolerance`、既定0.9）、コストが大きい場合はカードサイズを優先する（PCの横長画面で余白を揃えようとするとカードが小さくなりすぎるため）
 - カードのデザインはトランプ風（`components/Card.module.css`）。裏面は赤いダイヤ格子柄+白枠、表面は白いカードフェイス。全モード共通の見た目で、`GameBoard` の `theme` prop（`globals.css` の `.theme-*`）は現状カードの配色には使われていない未使用のdead CSS
-- ゲーム中のヘッダー（スコア・タイマー・やめるボタン）は `components/GameHeader.tsx`。中身の横幅は `components/Header.module.css` の `.inner`（ホーム画面のヘッダー）と同じ `max-width: 1600px` / `padding` に揃えてある
+- ゲーム中のヘッダー（スコア・タイマー・最初から・やめるボタン）は `components/GameHeader.tsx`。「最初から」は現在のラウンドを同じ設定のまま再シャッフルする（`GameBoard`の`initGame`をそのまま呼ぶ）。中身の横幅は `components/Header.module.css` の `.inner`（ホーム画面のヘッダー）と同じ `max-width: 1600px` / `padding` に揃えてある
 - 各モードのメタデータ（表示名・SEO説明文）は `lib/gameMeta.ts` に集約されている。ルール文言はまだ各モードの実装内で個別に持っている（`description` プロパティやメニュー画面の紹介文）

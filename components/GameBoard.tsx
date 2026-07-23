@@ -157,6 +157,7 @@ export default function GameBoard({
         totalPairs={totalPairs}
         elapsedMs={elapsedMs}
         onQuit={onQuit}
+        onRestart={initGame}
         backLink={backLink}
       />
 

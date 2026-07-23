@@ -6,6 +6,7 @@ export type GameHeaderProps = {
   totalPairs: number;
   elapsedMs: number;
   onQuit?: () => void;
+  onRestart?: () => void;
   backLink?: string;
 };
 
@@ -14,6 +15,7 @@ export default function GameHeader({
   totalPairs,
   elapsedMs,
   onQuit,
+  onRestart,
   backLink = "/",
 }: GameHeaderProps) {
   return (
@@ -26,6 +28,11 @@ export default function GameHeader({
           <span>タイム: {(elapsedMs / 1000).toFixed(1)}秒</span>
         </div>
         <div className="game-controls">
+          {onRestart && (
+            <button onClick={onRestart} className="restart-button--header">
+              最初から
+            </button>
+          )}
           {onQuit ? (
             <button onClick={onQuit} className="quit-button--header" style={{ textDecoration: "none" }}>
               やめる
