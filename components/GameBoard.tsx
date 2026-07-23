@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Card, { CardData } from "./Card";
 import GameHeader from "./GameHeader";
 import GameResult from "./GameResult";
+import { shuffle } from "@/lib/shuffle";
 import styles from "./GameBoard.module.css";
 
 type GameBoardProps = {
@@ -14,25 +15,19 @@ type GameBoardProps = {
   theme?: "vegetable" | "color" | "language" | "morse" | "knowledge";
 };
 
+// シャッフル後に uid を並び順で振り直す（Card の key / クリック判定に使用）
+function shuffleDeck(cards: CardData[]): CardData[] {
+  return shuffle(cards).map((card, index) => ({ ...card, uid: index }));
+}
+
 function buildDeck(definitions: Omit<CardData, "uid">[]): CardData[] {
   const deck: CardData[] = [];
   definitions.forEach((def) => {
     deck.push({ uid: deck.length, ...def });
     deck.push({ uid: deck.length, ...def });
   });
-  return shuffle(deck);
+  return shuffleDeck(deck);
 }
-
-function shuffle(cards: CardData[]): CardData[] {
-  const arr = [...cards];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr.map((card, index) => ({ ...card, uid: index }));
-}
-
-// no longer need formatTime as we use toFixed(1)
 
 export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/", onQuit, theme }: GameBoardProps) {
   const [cards, setCards] = useState<CardData[]>([]);
@@ -72,7 +67,7 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
     const defs = defsRef.current;
 
     if (iDeck) {
-      newDeck = shuffle(iDeck.map((def, i) => ({ ...def, uid: i })));
+      newDeck = shuffleDeck(iDeck.map((def, i) => ({ ...def, uid: i })));
     } else if (defs) {
       newDeck = buildDeck(defs);
     }
