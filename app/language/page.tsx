@@ -1,17 +1,33 @@
+import type { Metadata } from "next";
 import LanguageMemoryGame from "./components/LanguageMemoryGame";
-import { siteUrl, siteName } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
+import { GAMES } from "@/lib/gameMeta";
 import "../game-theme.css";
+
+const game = GAMES.find((g) => g.slug === "language")!;
+
+export const metadata: Metadata = {
+  title: game.name,
+  description: game.description,
+  alternates: {
+    canonical: `/${game.slug}`,
+  },
+  openGraph: {
+    title: game.name,
+    description: game.description,
+    url: `${siteUrl}/${game.slug}`,
+  },
+};
 
 // ゲーム本体を表す VideoGame 構造化データ（JSON-LD）。
 // 無料・ブラウザプレイ・日本語であることを検索エンジンに明示する。
 const gameJsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  name: siteName,
-  url: siteUrl,
-  description:
-    "日本語と英語のペアを見つける言語神経衰弱。8種類の単語のペアを見つけ出そう。ブラウザだけで無料で遊べる。インストール不要・登録不要。",
-  image: `${siteUrl}/opengraph-image`,
+  name: game.name,
+  url: `${siteUrl}/${game.slug}`,
+  description: game.description,
+  image: `${siteUrl}/${game.slug}/opengraph-image`,
   inLanguage: "ja",
   genre: ["メモリーゲーム", "神経衰弱", "カジュアルゲーム"],
   gamePlatform: "Web browser",

@@ -1,17 +1,33 @@
+import type { Metadata } from "next";
 import SoundMemoryGame from "./components/SoundMemoryGame";
-import { siteUrl, siteName } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
+import { GAMES } from "@/lib/gameMeta";
 import "../game-theme.css";
+
+const game = GAMES.find((g) => g.slug === "sound")!;
+
+export const metadata: Metadata = {
+  title: game.name,
+  description: game.description,
+  alternates: {
+    canonical: `/${game.slug}`,
+  },
+  openGraph: {
+    title: game.name,
+    description: game.description,
+    url: `${siteUrl}/${game.slug}`,
+  },
+};
 
 // ゲーム本体を表す VideoGame 構造化データ（JSON-LD）。
 // 無料・ブラウザプレイ・日本語であることを検索エンジンに明示する。
 const gameJsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  name: siteName,
-  url: siteUrl,
-  description:
-    "カードをめくると音階（ド・レ・ミ…）が鳴る、ブラウザだけで遊べる無料の神経衰弱ゲーム。音を聴き分けて同じ音階のペアを揃えよう。インストール不要・登録不要。",
-  image: `${siteUrl}/opengraph-image`,
+  name: game.name,
+  url: `${siteUrl}/${game.slug}`,
+  description: game.description,
+  image: `${siteUrl}/${game.slug}/opengraph-image`,
   inLanguage: "ja",
   genre: ["神経衰弱", "メモリーゲーム", "音ゲー"],
   gamePlatform: "Web browser",

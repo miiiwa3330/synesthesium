@@ -1,17 +1,33 @@
+import type { Metadata } from "next";
 import ColorMemoryGame from "./components/ColorMemoryGame";
-import { siteUrl, siteName } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
+import { GAMES } from "@/lib/gameMeta";
 import "../game-theme.css";
+
+const game = GAMES.find((g) => g.slug === "color")!;
+
+export const metadata: Metadata = {
+  title: game.name,
+  description: game.description,
+  alternates: {
+    canonical: `/${game.slug}`,
+  },
+  openGraph: {
+    title: game.name,
+    description: game.description,
+    url: `${siteUrl}/${game.slug}`,
+  },
+};
 
 // ゲーム本体を表す VideoGame 構造化データ（JSON-LD）。
 // 無料・ブラウザプレイ・日本語であることを検索エンジンに明示する。
 const gameJsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  name: siteName,
-  url: siteUrl,
-  description:
-    "似たような色を見分ける色覚神経衰弱。8種類の色の違いを見極めよう。ブラウザだけで無料で遊べる。インストール不要・登録不要。",
-  image: `${siteUrl}/opengraph-image`,
+  name: game.name,
+  url: `${siteUrl}/${game.slug}`,
+  description: game.description,
+  image: `${siteUrl}/${game.slug}/opengraph-image`,
   inLanguage: "ja",
   genre: ["メモリーゲーム", "神経衰弱", "カジュアルゲーム"],
   gamePlatform: "Web browser",

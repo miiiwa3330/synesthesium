@@ -1,17 +1,33 @@
+import type { Metadata } from "next";
 import RhythmMemoryGame from "./components/RhythmMemoryGame";
-import { siteUrl, siteName } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
+import { GAMES } from "@/lib/gameMeta";
 import "../game-theme.css";
+
+const game = GAMES.find((g) => g.slug === "rhythm")!;
+
+export const metadata: Metadata = {
+  title: game.name,
+  description: game.description,
+  alternates: {
+    canonical: `/${game.slug}`,
+  },
+  openGraph: {
+    title: game.name,
+    description: game.description,
+    url: `${siteUrl}/${game.slug}`,
+  },
+};
 
 // ゲーム本体を表す VideoGame 構造化データ（JSON-LD）。
 // 無料・ブラウザプレイ・日本語であることを検索エンジンに明示する。
 const gameJsonLd = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  name: siteName,
-  url: siteUrl,
-  description:
-    "カードをめくってドラムなどのリズムを聴き分ける、ブラウザだけで遊べる無料の神経衰弱ゲーム。同じパターンのペアを揃えよう。インストール不要・登録不要。",
-  image: `${siteUrl}/opengraph-image`,
+  name: game.name,
+  url: `${siteUrl}/${game.slug}`,
+  description: game.description,
+  image: `${siteUrl}/${game.slug}/opengraph-image`,
   inLanguage: "ja",
   genre: ["神経衰弱", "メモリーゲーム", "音ゲー"],
   gamePlatform: "Web browser",
