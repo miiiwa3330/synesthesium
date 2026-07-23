@@ -157,20 +157,39 @@ button:focus-visible {
   box-shadow: none;
 }
 
-/* ゲーム中は常に見える固定ヘッダーとして表示する */
+/* ゲーム中は常に見える固定ヘッダーとして表示する。
+   帯（背景）は全幅、中身の横幅・左右paddingは components/Header.module.css
+   の .inner と揃える（ホーム画面のヘッダーと同じ幅にするため）。 */
 .game-header {
+  flex-shrink: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.game-header-inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 14px 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  flex-shrink: 0;
-  width: 100%;
-  padding: 14px clamp(16px, 4vw, 32px);
-  background: rgba(255, 255, 255, 0.85);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+@media (max-width: 768px) {
+  .game-header-inner {
+    padding: 14px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-header-inner {
+    padding: 12px 16px;
+  }
 }
 
 .game-info {
