@@ -69,7 +69,7 @@
 - **スコープの安全性**: CSS Modulesによりクラス名が自動的にスコープ化され、ゲーム間のスタイル衝突を完全に防止
 - **ゼロランタイム**: CSS-in-JSと異なり、ランタイムのJavaScriptオーバーヘッドがゼロ
 - **依存ゼロ**: TailwindCSS等の追加ライブラリが不要で、`node_modules`の肥大化を防止
-- **特殊ゲームの分離**: 音階・リズムゲーム等の独自デザインを持つゲームは専用CSSファイル（`sound-rhythm.css`）に完全分離し、他ゲームへの影響を防止
+- **特殊ゲームの分離**: 音階・リズムゲーム等の独自UI（バブル型カード等）は共通の `app/game-theme.css` 内に分離したクラス（`.bubble` 系など）で実装し、他ゲームのカードスタイルへの影響を防止
 
 **不採用とした候補**:
 | 候補 | 不採用理由 |
@@ -154,7 +154,17 @@ components/
 ├── Card.tsx            # 汎用カードコンポーネント
 ├── Card.module.css
 ├── GameBoard.tsx       # 汎用ゲームボード
-└── GameBoard.module.css
+├── GameBoard.module.css
+├── GameHeader.tsx      # スコア・タイマー表示（全ゲーム共通）
+├── GameResult.tsx      # クリア画面（全ゲーム共通）
+└── GameLayout.tsx      # メニュー/ゲーム画面の切り替えレイアウト
+
+lib/
+├── site.ts             # siteUrl / siteName の正典
+├── gameMeta.ts          # 各ゲームのslug・表示名・説明文の正典
+├── ogImage.tsx          # OGP画像の共通描画ロジック
+└── colors.ts / vegetables.ts / languages.ts / morse.ts / knowledge.ts
+                         # 各ゲームのカードデータ
 ```
 
 ### 設計原則

@@ -1,6 +1,6 @@
 # Memory Card Game (統合ポータル)
 
-8種類のテーマを持つ神経衰弱（メモリーカードゲーム）を1つのNext.jsプロジェクトに統合したポータルサイトです。
+7種類のテーマを持つ神経衰弱（メモリーカードゲーム）を1つのNext.jsプロジェクトに統合したポータルサイトです。
 インストール不要・登録不要で、ブラウザから無料で遊べます。
 
 ## 収録ゲーム一覧
@@ -30,11 +30,11 @@
 ## プロジェクト構成のポイント
 
 - **共通コンポーネントによるUI/ロジックの汎用化**
-  画像・色・テキストすべてに対応できる汎用的な `Card.tsx` と `GameBoard.tsx` を実装し、多くのゲームで処理を共通化しています。
+  画像・色・テキストすべてに対応できる汎用的な `Card.tsx` と `GameBoard.tsx` を実装し、多くのゲームで処理を共通化しています。ヘッダー（スコア・タイマー）とクリア画面も `GameHeader.tsx` / `GameResult.tsx` として切り出し、`GameBoard.tsx` だけでなく音階・リズムゲームからも共有しています。
 - **独立したルーティングとSEO**
-  各ゲームは `app/vegetable/` や `app/color/` など独立したディレクトリに配置されており、ゲームごとに個別のメタデータ（タイトル、説明文など）を設定しています。
-- **特殊ロジックの安全な分離**
-  独自のオーディオ制御を持つゲーム（音階・リズム）は共通コンポーネントを使わず、それぞれのフォルダ内（`app/sound/components/` など）に実装とスタイル（`sound-rhythm.css`）を完全に分離することで、他ゲームへの影響を防いでいます。
+  各ゲームは `app/vegetable/` や `app/color/` など独立したディレクトリに配置されており、`lib/gameMeta.ts` を正典として各ページで個別の `metadata`（title/description/canonical）とOGP画像（`opengraph-image.tsx`）を設定しています。
+- **特殊ロジックの分離**
+  独自のオーディオ制御を持つゲーム（音階・リズム）は、めくり札の配置やWeb Audio APIまわりの実装を `app/sound/components/` `app/rhythm/components/` に分離しています。スタイルは共通の `app/game-theme.css` を使い、UI部分（ヘッダー・リザルト）は上記の共通コンポーネントを利用します。
 
 ## ローカル開発手順
 
@@ -45,13 +45,22 @@ npm install
 # 開発サーバーの起動
 npm run dev
 # -> http://localhost:3000 にアクセス
+
+# Lint
+npm run lint
+
+# 本番ビルド（output: "export" により out/ に静的書き出し）
+npm run build
 ```
 
-## デプロイ (Cloudflare Pages 向け)
+## デプロイ (Cloudflare Workers / Static Assets)
 
-このプロジェクトは Cloudflare Pages (Next.js full-stack) へのデプロイを想定しています。
-1. GitHub にリポジトリをプッシュ
-2. Cloudflare Pages の管理画面で「Gitに接続」を選択
-3. **フレームワーク プリセット**: Next.js
-4. **ビルドコマンド**: `npm run build`
-5. （出力ディレクトリなどの設定はCloudflareのNext.jsプリセットに任せて保存＆デプロイ）
+このプロジェクトは `next.config.mjs` の `output: "export"` で静的書き出しし、
+Cloudflare Workers（Static Assets）で配信する構成です（`wrangler.jsonc` 参照）。
+Next.js の SSR機能（Server Actions 等）は使用していません。
+
+1. `npm run build` で `out/` を生成
+2. `wrangler deploy`（`wrangler.jsonc` の `assets.directory` が `./out` を指す）
+3. 初回のみ Cloudflare ダッシュボードでドメイン・環境変数（`.env.example` 参照）を設定
+
+詳細は [docs/SEO.md](docs/SEO.md) を参照してください。
