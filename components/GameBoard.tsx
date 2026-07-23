@@ -46,9 +46,11 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
 
   // 依存配列による再レンダリング防止のため参照を保持
   const defsRef = useRef(cardDefinitions);
-  defsRef.current = cardDefinitions;
   const initialDeckRef = useRef(initialDeck);
-  initialDeckRef.current = initialDeck;
+  useEffect(() => {
+    defsRef.current = cardDefinitions;
+    initialDeckRef.current = initialDeck;
+  }, [cardDefinitions, initialDeck]);
 
   const initGame = useCallback(() => {
     let newDeck: CardData[] = [];

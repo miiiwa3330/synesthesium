@@ -37,9 +37,11 @@ export default function RhythmMemoryGame() {
   const waitingRef = useRef(false);
   const startTimeRef = useRef(0);
 
-  if (audioRef.current === null && typeof window !== "undefined") {
-    audioRef.current = new AudioPlayer();
-  }
+  useEffect(() => {
+    if (audioRef.current === null) {
+      audioRef.current = new AudioPlayer();
+    }
+  }, []);
 
   const getElapsed = useCallback(() => {
     return (Date.now() - startTimeRef.current) / 1000;
