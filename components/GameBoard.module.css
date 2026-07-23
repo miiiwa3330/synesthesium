@@ -1,13 +1,17 @@
 .wrapper {
   position: relative;
   width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
 }
 
 .board {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(8px, 2vw, 16px);
+  /* 列数は auto-fit + minmax の下限側で決まる。下限を画面幅に応じて
+     clamp することで、モバイルでは列数を確保しつつ、広い画面では
+     カード自体を大きく表示する。上限を 1fr にして余白を各カードに
+     均等配分する（固定pxを上限にすると列数計算にそれが使われて
+     列数が減ってしまうため 1fr にしている） */
+  grid-template-columns: repeat(auto-fit, minmax(clamp(70px, 11vw, 160px), 1fr));
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 18px);
 }
 

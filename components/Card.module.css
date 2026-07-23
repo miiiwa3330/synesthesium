@@ -98,3 +98,54 @@
   word-break: break-word;
   color: var(--text);
 }
+
+/* revealOnFlip=false のモード（音階・リズム）で、めくった直後の
+   「中身はまだ見せず、聴いて確認中」を示す状態 */
+.listeningWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.listeningWave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30%;
+}
+
+.listeningWave i {
+  display: block;
+  width: clamp(3px, 1vw, 5px);
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #818cf8);
+  animation: cardListening 0.9s ease-in-out infinite;
+}
+
+.listeningWave i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.listeningWave i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes cardListening {
+  0%, 100% {
+    transform: scaleY(0.4);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listeningWave i {
+    animation: none;
+  }
+}

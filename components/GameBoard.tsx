@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card, { CardData } from "./Card";
 import GameHeader from "./GameHeader";
 import GameResult from "./GameResult";
@@ -13,7 +13,18 @@ type GameBoardProps = {
   initialDeck?: Omit<CardData, "uid">[];
   backLink?: string;
   onQuit?: () => void;
-  theme?: "vegetable" | "color" | "language" | "morse" | "knowledge";
+  theme?: "vegetable" | "color" | "language" | "morse" | "knowledge" | "sound" | "rhythm";
+  // 不一致時にめくり直すまでの待ち時間 (ms)
+  flipDelayMs?: number;
+  // 一致確定までの待ち時間 (ms)。既定は0（即座に確定）
+  matchDelayMs?: number;
+  // めくった瞬間に中身を見せるか。false の場合、揃うまで中身を隠す
+  // （音を聴き分けるモード向け）
+  revealOnFlip?: boolean;
+  // 裏面（伏せた状態）に表示するアイコン
+  frontIcon?: ReactNode;
+  // カードをめくった瞬間に呼ばれる（音を鳴らす等の副作用用）
+  onFlip?: (index: number, value: string) => void;
 };
 
 // シャッフル後に uid を並び順で振り直す（Card の key / クリック判定に使用）
@@ -30,7 +41,18 @@ function buildDeck(definitions: Omit<CardData, "uid">[]): CardData[] {
   return shuffleDeck(deck);
 }
 
-export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/", onQuit, theme }: GameBoardProps) {
+export default function GameBoard({
+  cardDefinitions,
+  initialDeck,
+  backLink = "/",
+  onQuit,
+  theme,
+  flipDelayMs = 1000,
+  matchDelayMs = 0,
+  revealOnFlip = true,
+  frontIcon,
+  onFlip,
+}: GameBoardProps) {
   const [cards, setCards] = useState<CardData[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [running, setRunning] = useState(false);
@@ -81,9 +103,9 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
   const deck = useMemo(() => cards.map((c) => c.id), [cards]);
   const { states, matchesFound, totalPairs, isCleared, flip } = useMemoryMatch({
     deck,
-    flipDelayMs: 1000,
-    // 一致は元の挙動どおり即座に確定させる（不一致のみ1秒待って裏返す）
-    matchDelayMs: 0,
+    flipDelayMs,
+    matchDelayMs,
+    onFlip,
     onComplete: handleComplete,
   });
 
@@ -105,6 +127,8 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
             flipped={states[card.uid] === "flipped"}
             matched={states[card.uid] === "matched"}
             onClick={flip}
+            revealOnFlip={revealOnFlip}
+            frontIcon={frontIcon}
           />
         ))}
       </div>

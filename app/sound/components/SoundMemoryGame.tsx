@@ -3,17 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AudioPlayer,
-  BubbleLayout,
   buildAllNotes,
-  computeBubbleLayout,
   createDeck,
   GameConstants,
   Scene,
 } from "../lib/game";
+import GameBoard from "@/components/GameBoard";
 import GameLayout from "@/components/GameLayout";
-import GameHeader from "@/components/GameHeader";
-import GameResult from "@/components/GameResult";
-import { useMemoryMatch } from "@/lib/useMemoryMatch";
+import type { CardData } from "@/components/Card";
 
 const MULTIPLIERS = GameConstants.MULTIPLIERS;
 const WHITE_PER_OCTAVE = GameConstants.WHITE_PER_OCTAVE;
@@ -53,16 +50,10 @@ export default function SoundMemoryGame() {
     () => new Set(DEFAULT_SELECTED)
   );
   const [multiplier, setMultiplier] = useState<number>(MULTIPLIERS[0]);
+  const [initialDeck, setInitialDeck] = useState<Omit<CardData, "uid">[]>([]);
 
-  // ゲーム進行中の状態
-  const [deck, setDeck] = useState<string[]>([]);
-  const [elapsed, setElapsed] = useState(0);
-  const [layout, setLayout] = useState<BubbleLayout | null>(null);
-
-  // 音声・周波数表
+  // 音声
   const audioRef = useRef<AudioPlayer | null>(null);
-  const freqRef = useRef<Record<string, number>>({});
-  const startTimeRef = useRef(0);
 
   // 鍵盤のなぞり操作用
   const selectedRef = useRef(selected);
@@ -75,10 +66,6 @@ export default function SoundMemoryGame() {
     }
     selectedRef.current = selected;
   }, [selected]);
-
-  const getElapsed = useCallback(() => {
-    return (Date.now() - startTimeRef.current) / 1000;
-  }, []);
 
   const noteCount = selected.size;
   const totalCards = noteCount * 2 * multiplier;
@@ -132,44 +119,19 @@ export default function SoundMemoryGame() {
   // ===== ゲーム開始 =====
   const startGame = useCallback(() => {
     if (selected.size === 0) return;
-
     const names = [...selected];
-    freqRef.current = Object.fromEntries(names.map((n) => [n, NAME_FREQ[n]]));
-    const newDeck = createDeck(names, multiplier);
-
-    setDeck(newDeck);
-    setElapsed(0);
-    setLayout(
-      computeBubbleLayout(newDeck.length, window.innerWidth, window.innerHeight)
-    );
-    startTimeRef.current = Date.now();
+    const flatDeck = createDeck(names, multiplier);
+    setInitialDeck(flatDeck.map((name) => ({ id: name, name })));
     setScene("game");
   }, [selected, multiplier]);
 
-  const handleFlip = useCallback((_index: number, value: string) => {
-    audioRef.current?.playTone(freqRef.current[value]);
-  }, []);
-
-  const handleComplete = useCallback(() => {
-    setElapsed(getElapsed());
-  }, [getElapsed]);
-
-  const { states, matchesFound, totalPairs, isCleared, flip } = useMemoryMatch({
-    deck,
-    flipDelayMs: GameConstants.CARD_FLIP_DELAY,
-    onFlip: handleFlip,
-    onComplete: handleComplete,
-  });
-
-  // タイマー（スタートと同時にカウント、クリアで停止）
-  useEffect(() => {
-    if (scene !== "game" || isCleared) return;
-    const interval = setInterval(() => setElapsed(getElapsed()), 100);
-    return () => clearInterval(interval);
-  }, [scene, isCleared, getElapsed]);
-
   const quitToMenu = useCallback(() => {
     setScene("menu");
+  }, []);
+
+  // カードをめくった瞬間に音を再生する（中身はrevealOnFlip=falseで隠したまま）
+  const handleFlip = useCallback((_index: number, value: string) => {
+    audioRef.current?.playTone(NAME_FREQ[value]);
   }, []);
 
   return (
@@ -258,64 +220,18 @@ export default function SoundMemoryGame() {
         </>
       }
     >
-      <GameHeader
-        matchesFound={matchesFound}
-        totalPairs={totalPairs}
-        elapsedMs={elapsed * 1000}
-        onQuit={quitToMenu}
-      />
-
-        {layout && (
-          <div
-            className="bubble-field"
-            style={{ width: layout.width, height: layout.height }}
-          >
-            {deck.map((note, i) => {
-              const state = states[i] ?? "hidden";
-              const pos = layout.positions[i];
-              const d = layout.diameter;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className={`bubble ${state !== "hidden" ? state : ""}`}
-                  onClick={() => flip(i)}
-                  aria-label={state === "matched" ? `${note} 成立` : "シャボン玉"}
-                  style={{
-                    width: d,
-                    height: d,
-                    left: pos.x - d / 2,
-                    top: pos.y - d / 2,
-                  }}
-                >
-                  <span className="bubble-face">
-                    {state === "matched" ? (
-                      <span className="bubble-note">{note}</span>
-                    ) : state === "flipped" ? (
-                      <span className="bubble-wave" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    ) : (
-                      <span className="bubble-icon" aria-hidden="true">
-                        ♪
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {isCleared && (
-          <GameResult
-            elapsedMs={elapsed * 1000}
-            onRetry={startGame}
-            onQuit={quitToMenu}
-          />
-        )}
+      {scene === "game" && (
+        <GameBoard
+          initialDeck={initialDeck}
+          theme="sound"
+          flipDelayMs={GameConstants.CARD_FLIP_DELAY}
+          matchDelayMs={GameConstants.CARD_FLIP_DELAY}
+          revealOnFlip={false}
+          frontIcon="♪"
+          onFlip={handleFlip}
+          onQuit={quitToMenu}
+        />
+      )}
     </GameLayout>
   );
 }

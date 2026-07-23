@@ -20,7 +20,10 @@
 
 ## 全モード共通の仕組み
 
-- `vegetable` / `color` / `language` / `morse` / `knowledge` の5モードは共通コンポーネント `components/GameBoard.tsx`（カードをめくる汎用UI）の上に、モードごとのカードデータ（`lib/*.ts`）とテーマ（`app/globals.css` の `.theme-*`）を差し込む形で実装されている。
-- `sound` / `rhythm` の2モードは音を聴き分けるゲーム性のため、カードの中身を先読みできてしまうカード型UIではなく「シャボン玉」型の独自UIを使っている（`app/sound/components/`, `app/rhythm/components/`）。
-- 「2枚めくる→判定→揃った数を数える→クリア検知」という神経衰弱のコアロジックは、上記どちらのUIからも `lib/useMemoryMatch.ts` を共通で利用している。
-- 各モードのメタデータ（表示名・SEO説明文）は `lib/gameMeta.ts` に集約されている。ルール文言はまだ各モードの実装内で個別に持っている（`description` プロパティやメニュー画面の紹介文）。
+- 7モードすべてが共通コンポーネント `components/GameBoard.tsx` + `components/Card.tsx`（四角いカードをめくる汎用UI）の上に実装されている。カードの見た目・グリッドレイアウトは全モードで統一されている。
+  - `vegetable` / `color` / `language` / `morse` / `knowledge` は固定の `cardDefinitions`（`lib/*.ts`）をそのまま渡す
+  - `sound` / `rhythm` は「開始」時に選択内容（音・組数）から `initialDeck` を組み立てて渡し、`revealOnFlip={false}` を指定してめくった瞬間には中身を見せない（音を聴いて当てるゲーム性を維持するため）
+- 「2枚めくる→判定→揃った数を数える→クリア検知」という神経衰弱のコアロジックは、`lib/useMemoryMatch.ts` に共通化されており、`GameBoard` が内部で利用している（各モードのコンポーネントから直接呼ぶ必要はない）
+- カードグリッドは `components/GameBoard.module.css` の `auto-fit`/`minmax` で画面幅・カード枚数に応じて列数が変わる。画面幅の上限は `app/game-theme.css` の `#game-screen`（`max-width: min(96vw, 1600px)`）
+- 各モードのメタデータ（表示名・SEO説明文）は `lib/gameMeta.ts` に集約されている。ルール文言はまだ各モードの実装内で個別に持っている（`description` プロパティやメニュー画面の紹介文）
+- カード自体の配色（前面・背面のグラデーション等）は現状すべてのモードで共通（白基調）。`GameBoard` の `theme` prop や `globals.css` の `.theme-*` 変数は定義されているが、実際には未使用のdead CSSで見た目に反映されていない（要ブラッシュアップ）

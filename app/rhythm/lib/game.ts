@@ -1,5 +1,4 @@
 import { shuffle } from "@/lib/shuffle";
-export { computeBubbleLayout, type BubbleLayout } from "@/lib/bubbleLayout";
 
 // ======================================
 // 定数定義
@@ -12,7 +11,6 @@ export const GameConstants = {
   CARD_FLIP_DELAY: 600,
 } as const;
 
-export type CardState = "hidden" | "flipped" | "matched";
 export type Scene = "menu" | "game";
 
 export interface Rhythm {

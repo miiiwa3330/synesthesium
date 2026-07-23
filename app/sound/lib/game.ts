@@ -1,5 +1,4 @@
 import { shuffle } from "@/lib/shuffle";
-export { computeBubbleLayout, type BubbleLayout } from "@/lib/bubbleLayout";
 
 // ======================================
 // 定数定義
@@ -39,7 +38,6 @@ const BASE_NOTES: { label: string; freq: number; black: boolean }[] = [
 // オクターブを表す記号（例: ド / ド′ / ド″）
 const OCTAVE_SYMBOL = ["", "′", "″"];
 
-export type CardState = "hidden" | "flipped" | "matched";
 export type Scene = "menu" | "game";
 
 export interface Note {
