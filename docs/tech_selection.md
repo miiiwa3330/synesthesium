@@ -165,9 +165,14 @@ lib/
 ├── ogImage.tsx          # OGP画像の共通描画ロジック
 ├── useMemoryMatch.ts    # 「2枚めくって判定」する神経衰弱の共通状態管理
 │                        # （GameBoard内部で利用。全モード共通）
+├── gridFit.ts           # 表示領域とカード枚数から、スクロールなしで
+│                        # 収まる列数・カードサイズを計算する
 ├── shuffle.ts           # Fisher-Yatesシャッフル（各ゲーム共通）
 └── colors.ts / vegetables.ts / languages.ts / morse.ts / knowledge.ts
                          # 各ゲームのカードデータ
+
+public/images/
+└── vegetable/           # 野菜神経衰弱のカード画像（png/webp混在）
 ```
 
 ### 設計原則

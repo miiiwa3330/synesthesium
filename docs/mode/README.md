@@ -20,10 +20,11 @@
 
 ## 全モード共通の仕組み
 
-- 7モードすべてが共通コンポーネント `components/GameBoard.tsx` + `components/Card.tsx`（四角いカードをめくる汎用UI）の上に実装されている。カードの見た目・グリッドレイアウトは全モードで統一されている。
+- 7モードすべてが共通コンポーネント `components/GameBoard.tsx` + `components/Card.tsx`（トランプ風の四角いカードをめくる汎用UI）の上に実装されている。カードの見た目・グリッドレイアウトは全モードで統一されている。
   - `vegetable` / `color` / `language` / `morse` / `knowledge` は固定の `cardDefinitions`（`lib/*.ts`）をそのまま渡す
   - `sound` / `rhythm` は「開始」時に選択内容（音・組数）から `initialDeck` を組み立てて渡し、`revealOnFlip={false}` を指定してめくった瞬間には中身を見せない（音を聴いて当てるゲーム性を維持するため）
 - 「2枚めくる→判定→揃った数を数える→クリア検知」という神経衰弱のコアロジックは、`lib/useMemoryMatch.ts` に共通化されており、`GameBoard` が内部で利用している（各モードのコンポーネントから直接呼ぶ必要はない）
-- カードグリッドは `components/GameBoard.module.css` の `auto-fit`/`minmax` で画面幅・カード枚数に応じて列数が変わる。画面幅の上限は `app/game-theme.css` の `#game-screen`（`max-width: min(96vw, 1600px)`）
+- ゲーム中はスクロールしない設計。`lib/gridFit.ts` が表示領域の実測サイズ・カード枚数から、はみ出さずかつ上下左右の余白が均等になる列数・カードサイズを計算し、`GameBoard.tsx` が `ResizeObserver` で画面サイズの変化にも追従する
+- カードのデザインはトランプ風（`components/Card.module.css`）。裏面は赤いダイヤ格子柄+白枠、表面は白いカードフェイス。全モード共通の見た目で、`GameBoard` の `theme` prop（`globals.css` の `.theme-*`）は現状カードの配色には使われていない未使用のdead CSS
+- ゲーム中のヘッダー（スコア・タイマー・やめるボタン）は `components/GameHeader.tsx`。中身の横幅は `components/Header.module.css` の `.inner`（ホーム画面のヘッダー）と同じ `max-width: 1600px` / `padding` に揃えてある
 - 各モードのメタデータ（表示名・SEO説明文）は `lib/gameMeta.ts` に集約されている。ルール文言はまだ各モードの実装内で個別に持っている（`description` プロパティやメニュー画面の紹介文）
-- カード自体の配色（前面・背面のグラデーション等）は現状すべてのモードで共通（白基調）。`GameBoard` の `theme` prop や `globals.css` の `.theme-*` 変数は定義されているが、実際には未使用のdead CSSで見た目に反映されていない（要ブラッシュアップ）

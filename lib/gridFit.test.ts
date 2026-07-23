@@ -45,4 +45,28 @@ describe("computeGridFit", () => {
     expect(result.columns).toBe(1);
     expect(result.cardWidth).toBeGreaterThan(0);
   });
+
+  it("leaves an equal margin on all four sides (not just width- or height-snug)", () => {
+    // 縦に余裕がある横長コンテナ: 素朴な最大化だと上下の余白が
+    // 大きく残り、左右とズレて見えてしまうケース
+    const { columns, cardWidth, cardHeight } = computeGridFit(16, 390, 700, { gap: 10 });
+    const rows = Math.ceil(16 / columns);
+    const marginX = (390 - (columns * cardWidth + (columns - 1) * 10)) / 2;
+    const marginY = (700 - (rows * cardHeight + (rows - 1) * 10)) / 2;
+
+    expect(marginX).toBeGreaterThanOrEqual(-0.01);
+    expect(marginY).toBeGreaterThanOrEqual(-0.01);
+    expect(Math.abs(marginX - marginY)).toBeLessThan(0.5);
+  });
+
+  it("leaves an equal margin on all four sides for a wide, short container too", () => {
+    const { columns, cardWidth, cardHeight } = computeGridFit(16, 1600, 500, { gap: 12 });
+    const rows = Math.ceil(16 / columns);
+    const marginX = (1600 - (columns * cardWidth + (columns - 1) * 12)) / 2;
+    const marginY = (500 - (rows * cardHeight + (rows - 1) * 12)) / 2;
+
+    expect(marginX).toBeGreaterThanOrEqual(-0.01);
+    expect(marginY).toBeGreaterThanOrEqual(-0.01);
+    expect(Math.abs(marginX - marginY)).toBeLessThan(0.5);
+  });
 });

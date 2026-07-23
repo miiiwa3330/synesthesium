@@ -14,18 +14,23 @@
 }
 
 /* カードグリッドの表示領域。GameHeader分を除いた残り全体を使い、
-   左右には「カード1枚分」程度の余白を持たせて広がりすぎを防ぐ。
+   左右には「カード1枚分」程度の余白を持たせて広がりすぎを防ぐ
+   （max-widthはvw指定にすると狭い画面でも常に効いてしまい、上下と
+   左右の余白がずれる原因になるため、広い画面にだけ効く固定px値にする）。
+   上下左右のpaddingは同じclamp()値を使い、スマホ幅でも余白が均一になる
+   ようにする。paddingはカードの影(box-shadow)が.boardAreaのoverflow:
+   hiddenで切れないよう、影の広がりより大きい値を確保している。
    実際の列数・カードサイズは GameBoard.tsx が実測して算出する。 */
 .boardArea {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: min(90vw, 1300px);
+  max-width: 1300px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 8px 0 16px;
+  padding: clamp(16px, 3vw, 28px);
 }
 
 .board {
