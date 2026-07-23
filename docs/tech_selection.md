@@ -163,6 +163,10 @@ lib/
 ├── site.ts             # siteUrl / siteName の正典
 ├── gameMeta.ts          # 各ゲームのslug・表示名・説明文の正典
 ├── ogImage.tsx          # OGP画像の共通描画ロジック
+├── useMemoryMatch.ts    # 「2枚めくって判定」する神経衰弱の共通状態管理
+│                        # （GameBoardと音階・リズムの両方が利用）
+├── shuffle.ts           # Fisher-Yatesシャッフル（各ゲーム共通）
+├── bubbleLayout.ts       # シャボン玉（音階・リズム）の衝突回避配置
 └── colors.ts / vegetables.ts / languages.ts / morse.ts / knowledge.ts
                          # 各ゲームのカードデータ
 ```

@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card, { CardData } from "./Card";
 import GameHeader from "./GameHeader";
 import GameResult from "./GameResult";
 import { shuffle } from "@/lib/shuffle";
+import { useMemoryMatch } from "@/lib/useMemoryMatch";
 import styles from "./GameBoard.module.css";
 
 type GameBoardProps = {
@@ -31,9 +32,6 @@ function buildDeck(definitions: Omit<CardData, "uid">[]): CardData[] {
 
 export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/", onQuit, theme }: GameBoardProps) {
   const [cards, setCards] = useState<CardData[]>([]);
-  const [flipped, setFlipped] = useState<number[]>([]);
-  const [matched, setMatched] = useState<string[]>([]);
-  const [lockBoard, setLockBoard] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [running, setRunning] = useState(false);
   const startRef = useRef<number>(0);
@@ -46,22 +44,7 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
     initialDeckRef.current = initialDeck;
   }, [cardDefinitions, initialDeck]);
 
-  // 不一致めくり戻しの setTimeout。ラウンドをまたいで古いコールバックが
-  // 新しいラウンドの状態を書き換えないよう、ラウンドごとに無効化する。
-  const mismatchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const roundIdRef = useRef(0);
-
-  const clearMismatchTimeout = useCallback(() => {
-    if (mismatchTimeoutRef.current !== null) {
-      clearTimeout(mismatchTimeoutRef.current);
-      mismatchTimeoutRef.current = null;
-    }
-  }, []);
-
   const initGame = useCallback(() => {
-    roundIdRef.current += 1;
-    clearMismatchTimeout();
-
     let newDeck: CardData[] = [];
     const iDeck = initialDeckRef.current;
     const defs = defsRef.current;
@@ -72,22 +55,14 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
       newDeck = buildDeck(defs);
     }
     setCards(newDeck);
-    setFlipped([]);
-    setMatched([]);
-    setLockBoard(false);
     setElapsedMs(0);
     startRef.current = Date.now();
     setRunning(true);
-  }, [clearMismatchTimeout]);
+  }, []);
 
   useEffect(() => {
     initGame();
   }, [initGame]);
-
-  // アンマウント時に保留中のタイマーを確実に破棄する
-  useEffect(() => {
-    return () => clearMismatchTimeout();
-  }, [clearMismatchTimeout]);
 
   useEffect(() => {
     if (!running) return;
@@ -97,56 +72,26 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
     return () => clearInterval(interval);
   }, [running]);
 
-  const isCleared = cards.length > 0 && matched.length === cards.length / 2;
+  const handleComplete = useCallback(() => {
+    setRunning(false);
+    setElapsedMs(Date.now() - startRef.current);
+  }, []);
 
-  const handleClick = useCallback(
-    (uid: number) => {
-      if (lockBoard) return;
-      // 既にめくっている / 一致済みのカードは無視
-      if (flipped.includes(uid)) return;
-      const card = cards.find((c) => c.uid === uid);
-      if (!card || matched.includes(card.id)) return;
-      if (flipped.length >= 2) return;
-
-      const nextFlipped = [...flipped, uid];
-      setFlipped(nextFlipped);
-
-      if (nextFlipped.length === 2) {
-        setLockBoard(true);
-        const [firstUid, secondUid] = nextFlipped;
-        const first = cards.find((c) => c.uid === firstUid)!;
-        const second = cards.find((c) => c.uid === secondUid)!;
-
-        if (first.id === second.id) {
-          // 一致
-          const nextMatched = [...matched, first.id];
-          setMatched(nextMatched);
-          setFlipped([]);
-          setLockBoard(false);
-          if (nextMatched.length === cards.length / 2) {
-            setRunning(false);
-            setElapsedMs(Date.now() - startRef.current);
-          }
-        } else {
-          // 不一致: 1秒後に裏返す（現在のラウンドでのみ有効）
-          const myRound = roundIdRef.current;
-          mismatchTimeoutRef.current = setTimeout(() => {
-            mismatchTimeoutRef.current = null;
-            if (roundIdRef.current !== myRound) return;
-            setFlipped([]);
-            setLockBoard(false);
-          }, 1000);
-        }
-      }
-    },
-    [cards, flipped, matched, lockBoard]
-  );
+  // カードの「一致キー」の並び（uidと同じ並び順）をマッチングロジックに渡す
+  const deck = useMemo(() => cards.map((c) => c.id), [cards]);
+  const { states, matchesFound, totalPairs, isCleared, flip } = useMemoryMatch({
+    deck,
+    flipDelayMs: 1000,
+    // 一致は元の挙動どおり即座に確定させる（不一致のみ1秒待って裏返す）
+    matchDelayMs: 0,
+    onComplete: handleComplete,
+  });
 
   return (
     <div className={`${styles.wrapper} ${theme ? `theme-${theme}` : ""}`}>
       <GameHeader
-        matchesFound={matched.length}
-        totalPairs={cards.length > 0 ? cards.length / 2 : 0}
+        matchesFound={matchesFound}
+        totalPairs={totalPairs}
         elapsedMs={elapsedMs}
         onQuit={onQuit}
         backLink={backLink}
@@ -157,9 +102,9 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
           <Card
             key={card.uid}
             card={card}
-            flipped={flipped.includes(card.uid)}
-            matched={matched.includes(card.id)}
-            onClick={handleClick}
+            flipped={states[card.uid] === "flipped"}
+            matched={states[card.uid] === "matched"}
+            onClick={flip}
           />
         ))}
       </div>
