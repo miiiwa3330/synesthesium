@@ -13,6 +13,8 @@ import {
   Scene,
 } from "../lib/game";
 import GameLayout from "@/components/GameLayout";
+import GameHeader from "@/components/GameHeader";
+import GameResult from "@/components/GameResult";
 
 const MULTIPLIERS = GameConstants.MULTIPLIERS;
 const WHITE_PER_OCTAVE = GameConstants.WHITE_PER_OCTAVE;
@@ -303,19 +305,12 @@ export default function SoundMemoryGame() {
         </>
       }
     >
-      <div className="game-header">
-        <div className="game-info">
-          <span>
-            そろえた: {matchesFound}/{totalPairs}
-          </span>
-          <span>タイム: {elapsed.toFixed(1)}秒</span>
-        </div>
-        <div className="game-controls">
-          <button className="quit-button quit-button--header" onClick={quitToMenu}>
-            やめる
-          </button>
-        </div>
-      </div>
+      <GameHeader
+        matchesFound={matchesFound}
+        totalPairs={totalPairs}
+        elapsedMs={elapsed * 1000}
+        onQuit={quitToMenu}
+      />
 
         {layout && (
           <div
@@ -361,25 +356,12 @@ export default function SoundMemoryGame() {
           </div>
         )}
 
-        {/* リザルト（画面遷移せずオーバーレイ表示） */}
         {cleared && (
-          <div className="result-overlay" role="dialog" aria-modal="true">
-            <div className="result-card">
-              <p className="result-eyebrow">CLEAR!</p>
-              <h2 className="result-title">クリア！おめでとう！</h2>
-              <p className="result-time">
-                クリアタイム <strong>{elapsed.toFixed(1)}</strong> 秒
-              </p>
-              <div className="result-buttons">
-                <button className="start-button" onClick={startGame}>
-                  もう一度
-                </button>
-                <button className="quit-button" onClick={quitToMenu}>
-                  やめる
-                </button>
-              </div>
-            </div>
-          </div>
+          <GameResult
+            elapsedMs={elapsed * 1000}
+            onRetry={startGame}
+            onQuit={quitToMenu}
+          />
         )}
     </GameLayout>
   );

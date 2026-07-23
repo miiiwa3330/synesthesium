@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Card, { CardData } from "./Card";
+import GameHeader from "./GameHeader";
+import GameResult from "./GameResult";
 import styles from "./GameBoard.module.css";
 
 type GameBoardProps = {
@@ -31,12 +33,7 @@ function shuffle(cards: CardData[]): CardData[] {
   return arr.map((card, index) => ({ ...card, uid: index }));
 }
 
-function formatTime(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+// no longer need formatTime as we use toFixed(1)
 
 export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/", onQuit, theme }: GameBoardProps) {
   const [cards, setCards] = useState<CardData[]>([]);
@@ -130,22 +127,13 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
 
   return (
     <div className={`${styles.wrapper} ${theme ? `theme-${theme}` : ""}`}>
-      <div className="game-header">
-        <div className="game-info">
-          <span>⏱ {formatTime(elapsedMs)}</span>
-        </div>
-        <div className="game-controls">
-          {onQuit ? (
-            <button onClick={onQuit} className="quit-button--header" style={{ textDecoration: "none" }}>
-              やめる
-            </button>
-          ) : (
-            <Link href={backLink} className="quit-button--header" style={{ textDecoration: "none" }}>
-              やめる
-            </Link>
-          )}
-        </div>
-      </div>
+      <GameHeader
+        matchesFound={matched.length}
+        totalPairs={cards.length > 0 ? cards.length / 2 : 0}
+        elapsedMs={elapsedMs}
+        onQuit={onQuit}
+        backLink={backLink}
+      />
 
       <div className={styles.board}>
         {cards.map((card) => (
@@ -160,34 +148,12 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
       </div>
 
       {isCleared && (
-        <div className="result-overlay" role="dialog" aria-modal="true">
-          <div className="result-card">
-            <h2 className="result-title">ゲームクリア！</h2>
-            <p className="result-eyebrow">全ペアを揃えました 🎉</p>
-            <p className="result-time">
-              クリアタイム<br />
-              <strong>{formatTime(elapsedMs)}</strong>
-            </p>
-            <div className="result-buttons">
-              <button
-                type="button"
-                className="start-button"
-                onClick={initGame}
-              >
-                もう一度
-              </button>
-              {onQuit ? (
-                <button onClick={onQuit} className="quit-button" style={{ display: "block", textAlign: "center", textDecoration: "none", width: "100%" }}>
-                  やめる
-                </button>
-              ) : (
-                <Link href={backLink} className="quit-button" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                  やめる
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
+        <GameResult
+          elapsedMs={elapsedMs}
+          onRetry={initGame}
+          onQuit={onQuit}
+          backLink={backLink}
+        />
       )}
     </div>
   );
