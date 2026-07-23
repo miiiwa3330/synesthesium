@@ -6,6 +6,12 @@ const title = "Synesthesium | 感覚を刺激する神経衰弱ゲーム・コ�
 const description =
   "音階、色覚、モールス、リズムなど、様々な感覚を研ぎ澄ます無料の神経衰弱ゲーム。ブラウザだけで無料で遊べる。インストール不要・登録不要。";
 
+// Google Search Console 所有権確認トークン・Cloudflare Web Analyticsトークンは
+// 環境変数からのみ取得する（.env.example参照）。未設定時はハードコードした
+// 値へフォールバックせず、該当タグ自体を出力しない。
+const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const cloudflareAnalyticsToken = process.env.NEXT_PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -27,8 +33,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  // Google Search Console 所有権確認用トークン
-  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "3UDpEw_GN1HaR6_kVrLr8GAz14C4lICEZVtEiCmarVg" },
+  verification: googleSiteVerification
+    ? { google: googleSiteVerification }
+    : undefined,
   openGraph: {
     title,
     description,
@@ -66,12 +73,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         {children}
-        {/* Cloudflare Web Analytics */}
-        <script
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={`{"token": "${process.env.NEXT_PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN || '2f362152bf744e7b8c291ac9b674240c'}"}`}
-        />
+        {/* Cloudflare Web Analytics（トークン未設定の環境では読み込まない） */}
+        {cloudflareAnalyticsToken && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={`{"token": "${cloudflareAnalyticsToken}"}`}
+          />
+        )}
       </body>
     </html>
   );
