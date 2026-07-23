@@ -74,12 +74,30 @@ export default function SoundMemoryGame() {
   const dragRef = useRef(false);
   const modeRef = useRef<"add" | "remove">("add");
 
+  // 判定待ちの setTimeout。menu⇄game間で本コンポーネントはアンマウントされないため、
+  // ラウンドIDで世代管理し、古いラウンドのコールバックが新ラウンドの状態を
+  // 書き換えないようにする。
+  const flipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const roundIdRef = useRef(0);
+
+  const clearFlipTimeout = useCallback(() => {
+    if (flipTimeoutRef.current !== null) {
+      clearTimeout(flipTimeoutRef.current);
+      flipTimeoutRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     if (audioRef.current === null) {
       audioRef.current = new AudioPlayer();
     }
     selectedRef.current = selected;
   }, [selected]);
+
+  // アンマウント時に保留中のタイマーを確実に破棄する
+  useEffect(() => {
+    return () => clearFlipTimeout();
+  }, [clearFlipTimeout]);
 
   const getElapsed = useCallback(() => {
     return (Date.now() - startTimeRef.current) / 1000;
@@ -137,6 +155,9 @@ export default function SoundMemoryGame() {
   // ===== ゲーム開始 =====
   const startGame = useCallback(() => {
     if (selected.size === 0) return;
+    roundIdRef.current += 1;
+    clearFlipTimeout();
+
     const names = [...selected];
     freqRef.current = Object.fromEntries(names.map((n) => [n, NAME_FREQ[n]]));
     const newDeck = createDeck(names, multiplier);
@@ -153,7 +174,7 @@ export default function SoundMemoryGame() {
     waitingRef.current = false;
     startTimeRef.current = Date.now();
     setScene("game");
-  }, [selected, multiplier]);
+  }, [selected, multiplier, clearFlipTimeout]);
 
   const totalPairs = Math.floor(deck.length / 2);
 
@@ -163,19 +184,6 @@ export default function SoundMemoryGame() {
     const interval = setInterval(() => setElapsed(getElapsed()), 100);
     return () => clearInterval(interval);
   }, [scene, cleared, getElapsed]);
-
-  // クリア判定
-  useEffect(() => {
-    if (
-      scene === "game" &&
-      !cleared &&
-      totalPairs > 0 &&
-      matchesFound === totalPairs
-    ) {
-      setElapsed(getElapsed());
-      setCleared(true);
-    }
-  }, [scene, cleared, matchesFound, totalPairs, getElapsed]);
 
   // ===== カード（バブル）操作：常に2枚で判定 =====
   const handleCardClick = useCallback(
@@ -196,27 +204,43 @@ export default function SoundMemoryGame() {
         waitingRef.current = true;
         const [idx1, idx2] = nextSelected;
         const isMatch = deck[idx1] === deck[idx2];
+        const myRound = roundIdRef.current;
 
-        setTimeout(() => {
+        flipTimeoutRef.current = setTimeout(() => {
+          flipTimeoutRef.current = null;
+          // 判定待ちの間にラウンドが切り替わっていたら何もしない
+          if (roundIdRef.current !== myRound) return;
+
           setCardStates((prev) => {
             const updated = [...prev];
             updated[idx1] = isMatch ? "matched" : "hidden";
             updated[idx2] = isMatch ? "matched" : "hidden";
             return updated;
           });
-          if (isMatch) setMatchesFound((m) => m + 1);
           setSelectedCards([]);
           waitingRef.current = false;
+
+          if (isMatch) {
+            const nextMatches = matchesFound + 1;
+            setMatchesFound(nextMatches);
+            if (nextMatches === totalPairs) {
+              setElapsed(getElapsed());
+              setCleared(true);
+            }
+          }
         }, GameConstants.CARD_FLIP_DELAY);
       }
     },
-    [cleared, selectedCards, cardStates, deck]
+    [cleared, selectedCards, cardStates, deck, matchesFound, totalPairs, getElapsed]
   );
 
   const quitToMenu = useCallback(() => {
+    roundIdRef.current += 1;
+    clearFlipTimeout();
+    waitingRef.current = false;
     setCleared(false);
     setScene("menu");
-  }, []);
+  }, [clearFlipTimeout]);
 
   return (
     <GameLayout

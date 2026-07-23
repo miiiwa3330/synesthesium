@@ -51,11 +51,26 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
     initialDeckRef.current = initialDeck;
   }, [cardDefinitions, initialDeck]);
 
+  // 不一致めくり戻しの setTimeout。ラウンドをまたいで古いコールバックが
+  // 新しいラウンドの状態を書き換えないよう、ラウンドごとに無効化する。
+  const mismatchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const roundIdRef = useRef(0);
+
+  const clearMismatchTimeout = useCallback(() => {
+    if (mismatchTimeoutRef.current !== null) {
+      clearTimeout(mismatchTimeoutRef.current);
+      mismatchTimeoutRef.current = null;
+    }
+  }, []);
+
   const initGame = useCallback(() => {
+    roundIdRef.current += 1;
+    clearMismatchTimeout();
+
     let newDeck: CardData[] = [];
     const iDeck = initialDeckRef.current;
     const defs = defsRef.current;
-    
+
     if (iDeck) {
       newDeck = shuffle(iDeck.map((def, i) => ({ ...def, uid: i })));
     } else if (defs) {
@@ -68,11 +83,16 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
     setElapsedMs(0);
     startRef.current = Date.now();
     setRunning(true);
-  }, []);
+  }, [clearMismatchTimeout]);
 
   useEffect(() => {
     initGame();
   }, [initGame]);
+
+  // アンマウント時に保留中のタイマーを確実に破棄する
+  useEffect(() => {
+    return () => clearMismatchTimeout();
+  }, [clearMismatchTimeout]);
 
   useEffect(() => {
     if (!running) return;
@@ -83,13 +103,6 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
   }, [running]);
 
   const isCleared = cards.length > 0 && matched.length === cards.length / 2;
-
-  useEffect(() => {
-    if (isCleared) {
-      setRunning(false);
-      setElapsedMs(Date.now() - startRef.current);
-    }
-  }, [isCleared]);
 
   const handleClick = useCallback(
     (uid: number) => {
@@ -111,12 +124,20 @@ export default function GameBoard({ cardDefinitions, initialDeck, backLink = "/"
 
         if (first.id === second.id) {
           // 一致
-          setMatched((prev) => [...prev, first.id]);
+          const nextMatched = [...matched, first.id];
+          setMatched(nextMatched);
           setFlipped([]);
           setLockBoard(false);
+          if (nextMatched.length === cards.length / 2) {
+            setRunning(false);
+            setElapsedMs(Date.now() - startRef.current);
+          }
         } else {
-          // 不一致: 1秒後に裏返す
-          setTimeout(() => {
+          // 不一致: 1秒後に裏返す（現在のラウンドでのみ有効）
+          const myRound = roundIdRef.current;
+          mismatchTimeoutRef.current = setTimeout(() => {
+            mismatchTimeoutRef.current = null;
+            if (roundIdRef.current !== myRound) return;
             setFlipped([]);
             setLockBoard(false);
           }, 1000);
