@@ -49,6 +49,9 @@ npm run dev
 # Lint
 npm run lint
 
+# テスト（Vitest。シャッフル/デッキ生成/バブル配置などのロジック関数が対象）
+npm run test
+
 # 本番ビルド（output: "export" により out/ に静的書き出し）
 npm run build
 ```
