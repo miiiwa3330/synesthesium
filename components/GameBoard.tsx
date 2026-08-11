@@ -33,7 +33,13 @@ type GameBoardProps = {
   // 裏面（伏せた状態）に表示するアイコン
   frontIcon?: ReactNode;
   // カードをめくった瞬間に呼ばれる（音を鳴らす等の副作用用）
-  onFlip?: (index: number, value: string) => void;
+  onFlip?: (card: CardData) => void;
+  // 既に揃ったカードをタップした時に呼ばれる。
+  // 指定するとカードにスピーカーの目印が付き、何度でも聞き直せるようになる。
+  onReplay?: (card: CardData) => void;
+  // カード同士の余白の倍率。1 より大きくすると間隔が広がる
+  // （そのぶんカードは小さくなる）。
+  gapScale?: number;
 };
 
 // シャッフル後に uid を並び順で振り直す（Card の key / クリック判定に使用）
@@ -61,10 +67,16 @@ export default function GameBoard({
   revealOnFlip = true,
   frontIcon,
   onFlip,
+  onReplay,
+  gapScale = 1,
 }: GameBoardProps) {
   const [cards, setCards] = useState<CardData[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
+  // 一時停止をまたいでも正しい経過時間を出せるよう、
+  // 「確定済みの経過時間(baseRef)」＋「計測中の区間(startRef起点)」で持つ。
+  const baseRef = useRef(0);
   const startRef = useRef<number>(0);
 
   // 依存配列による再レンダリング防止のため参照を保持
@@ -86,8 +98,10 @@ export default function GameBoard({
       newDeck = buildDeck(defs);
     }
     setCards(newDeck);
-    setElapsedMs(0);
+    baseRef.current = 0;
     startRef.current = Date.now();
+    setElapsedMs(0);
+    setPaused(false);
     setRunning(true);
   }, []);
 
@@ -98,25 +112,66 @@ export default function GameBoard({
   useEffect(() => {
     if (!running) return;
     const interval = setInterval(() => {
-      setElapsedMs(Date.now() - startRef.current);
+      setElapsedMs(baseRef.current + (Date.now() - startRef.current));
     }, 100);
     return () => clearInterval(interval);
   }, [running]);
 
   const handleComplete = useCallback(() => {
     setRunning(false);
-    setElapsedMs(Date.now() - startRef.current);
+    baseRef.current += Date.now() - startRef.current;
+    setElapsedMs(baseRef.current);
   }, []);
+
+  // STOP / RESUME。停止中はタイマーを止め、盤面も伏せて（見えなくして）
+  // 覚え直しに使えないようにする。
+  const togglePause = useCallback(() => {
+    if (paused) {
+      startRef.current = Date.now();
+      setPaused(false);
+      setRunning(true);
+    } else {
+      baseRef.current += Date.now() - startRef.current;
+      setElapsedMs(baseRef.current);
+      setPaused(true);
+      setRunning(false);
+    }
+  }, [paused]);
 
   // カードの「一致キー」の並び（uidと同じ並び順）をマッチングロジックに渡す
   const deck = useMemo(() => cards.map((c) => c.id), [cards]);
+
+  const handleFlip = useCallback(
+    (index: number) => {
+      const card = cards[index];
+      if (card) onFlip?.(card);
+    },
+    [cards, onFlip]
+  );
+
   const { states, matchesFound, totalPairs, isCleared, flip } = useMemoryMatch({
     deck,
     flipDelayMs,
     matchDelayMs,
-    onFlip,
+    onFlip: onFlip ? handleFlip : undefined,
     onComplete: handleComplete,
   });
+
+  // uid は shuffleDeck で並び順に振り直しているので、cards/states の添字と一致する。
+  const handleCardClick = useCallback(
+    (uid: number) => {
+      if (paused) return;
+      const card = cards[uid];
+      if (!card) return;
+      // 揃ったカードはもう一度めくれない代わりに、音を鳴らし直せる
+      if (states[uid] === "matched") {
+        onReplay?.(card);
+        return;
+      }
+      flip(uid);
+    },
+    [paused, cards, states, onReplay, flip]
+  );
 
   // ===== カード表示エリアの実測サイズに合わせて、列数・カードサイズを算出 =====
   // ゲーム中はスクロールさせない方針のため、CSSのみの可変グリッドではなく
@@ -144,7 +199,7 @@ export default function GameBoard({
     return () => observer.disconnect();
   }, []);
 
-  const gap = Math.max(6, Math.min(16, areaSize.width * 0.012));
+  const gap = Math.max(6, Math.min(16, areaSize.width * 0.012)) * gapScale;
   const { columns, cardWidth } = useMemo(
     () => computeGridFit(cards.length, areaSize.width, areaSize.height, { gap }),
     [cards.length, areaSize.width, areaSize.height, gap]
@@ -156,6 +211,8 @@ export default function GameBoard({
         matchesFound={matchesFound}
         totalPairs={totalPairs}
         elapsedMs={elapsedMs}
+        paused={paused}
+        onTogglePause={isCleared ? undefined : togglePause}
         onQuit={onQuit}
         onRestart={initGame}
         backLink={backLink}
@@ -167,6 +224,11 @@ export default function GameBoard({
           style={{
             gridTemplateColumns: `repeat(${columns}, ${cardWidth}px)`,
             gap: `${gap}px`,
+            // カード内の文字や記号のサイズをカードの実寸に追随させるための変数
+            ["--card-w" as string]: `${cardWidth}px`,
+            // 一時停止中は盤面を隠す。visibility なら領域（＝レイアウト計算）は
+            // そのまま残るので、再開時にカードが動かない。
+            visibility: paused ? "hidden" : "visible",
           }}
         >
           {cards.map((card) => (
@@ -175,12 +237,23 @@ export default function GameBoard({
               card={card}
               flipped={states[card.uid] === "flipped"}
               matched={states[card.uid] === "matched"}
-              onClick={flip}
+              onClick={handleCardClick}
               revealOnFlip={revealOnFlip}
               frontIcon={frontIcon}
+              replayable={Boolean(onReplay) && card.replayable !== false}
             />
           ))}
         </div>
+
+        {paused && (
+          <div className={styles.pauseOverlay}>
+            <p className={styles.pauseTitle}>STOP</p>
+            <p className={styles.pauseText}>一時停止中です。タイムも止まっています。</p>
+            <button type="button" className="start-button" onClick={togglePause}>
+              RESUME
+            </button>
+          </div>
+        )}
       </div>
 
       {isCleared && (

@@ -11,6 +11,16 @@ export type CardData = {
   hex?: string;
   text?: string;
   name?: string;
+  // 画像・色・テキストでは表せない中身（モールスの点と線など）を
+  // ゲーム側から差し込むための描画内容。指定時は file/hex/text より優先する。
+  content?: ReactNode;
+  // ペアの「どちら側」のカードかを表す任意のラベル。
+  // 例: 言語神経衰弱なら "ja" / "en"、モールス神経衰弱なら "morse" / "char"。
+  // めくった時に鳴らす音をゲーム側で出し分けるために使う。
+  side?: string;
+  // 揃ったあとタップしても音が鳴らないカードは false にする。
+  // （モールス神経衰弱の日本語側のように、片側だけ無音のゲーム向け）
+  replayable?: boolean;
 };
 
 type CardProps = {
@@ -25,6 +35,9 @@ type CardProps = {
   revealOnFlip?: boolean;
   // 裏面（伏せた状態）に表示するアイコン。既定は "?"
   frontIcon?: ReactNode;
+  // 揃ったあとでもタップで音を鳴らせるカードかどうか。
+  // true のときはスピーカーの目印を出して、押せることを示す。
+  replayable?: boolean;
 };
 
 export default function Card({
@@ -34,17 +47,27 @@ export default function Card({
   onClick,
   revealOnFlip = true,
   frontIcon = "?",
+  replayable = false,
 }: CardProps) {
   const isFaceUp = flipped || matched;
   const showContent = matched || (flipped && revealOnFlip);
   const label = card.name || card.text || "カード";
+  const canReplay = matched && replayable;
+
+  const ariaLabel = canReplay
+    ? `${label}（もう一度聞く）`
+    : showContent
+      ? label
+      : flipped
+        ? "めくり中"
+        : "裏向きのカード";
 
   return (
     <button
       type="button"
       className={styles.card}
       onClick={() => onClick(card.uid)}
-      aria-label={showContent ? label : flipped ? "めくり中" : "裏向きのカード"}
+      aria-label={ariaLabel}
     >
       <div className={`${styles.inner} ${isFaceUp ? styles.isFlipped : ""}`}>
         <div className={styles.front}>
@@ -53,7 +76,8 @@ export default function Card({
         <div className={styles.back}>
           {showContent ? (
             <div className={styles.imageWrap}>
-              {card.file && (
+              {card.content}
+              {!card.content && card.file && (
                 <Image
                   src={`/images/${card.file}`}
                   alt={label}
@@ -62,10 +86,10 @@ export default function Card({
                   className={styles.image}
                 />
               )}
-              {card.hex && (
+              {!card.content && card.hex && (
                 <div className={styles.colorBox} style={{ backgroundColor: card.hex }}></div>
               )}
-              {card.text && (
+              {!card.content && card.text && (
                 <div className={styles.textWrap}>
                   <span className={styles.textContent}>
                     {card.text}
@@ -83,6 +107,11 @@ export default function Card({
             </div>
           )}
           {matched && card.name && <span className={styles.name}>{card.name}</span>}
+          {canReplay && (
+            <span className={styles.replayBadge} aria-hidden="true">
+              🔊
+            </span>
+          )}
         </div>
       </div>
     </button>

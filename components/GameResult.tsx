@@ -24,15 +24,15 @@ export default function GameResult({
         </p>
         <div className="result-buttons">
           <button type="button" className="start-button" onClick={onRetry}>
-            もう一度
+            Restart
           </button>
           {onQuit ? (
             <button onClick={onQuit} className="quit-button" style={{ display: "block", textAlign: "center", textDecoration: "none", width: "100%" }}>
-              やめる
+              Quit
             </button>
           ) : (
             <Link href={backLink} className="quit-button" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-              やめる
+              Quit
             </Link>
           )}
         </div>

@@ -149,6 +149,22 @@
   background: #000 !important;
 }
 
+/* 準備中のゲームは矢印（プレイ導線）の代わりにバッジを出す */
+.comingSoonTag {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f0f0f0;
+  color: #888;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  z-index: 10;
+}
+
 /* ── Bento Grid サイズバリエーション ── */
 
 /* 1x1 (デフォルト) */

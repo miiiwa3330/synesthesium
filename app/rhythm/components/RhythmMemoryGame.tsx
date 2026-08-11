@@ -4,23 +4,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AudioPlayer,
   createDeck,
+  DEFAULT_PAIR_COUNT,
   GameConstants,
-  Scene,
-  ALL_RHYTHMS,
+  MAX_PAIR_COUNT,
+  MIN_PAIR_COUNT,
   NAME_PATTERN,
+  NAME_RHYTHM,
+  pickRandomRhythms,
+  RHYTHM_COUNT,
+  Scene,
 } from "../lib/game";
 import GameBoard from "@/components/GameBoard";
+import CountStepper from "@/components/CountStepper";
 import GameLayout from "@/components/GameLayout";
 import type { CardData } from "@/components/Card";
 
-const MULTIPLIERS = GameConstants.MULTIPLIERS;
-const NAME_LABEL: Record<string, string> = Object.fromEntries(
-  ALL_RHYTHMS.map((r) => [r.name, r.label])
-);
-
 export default function RhythmMemoryGame() {
   const [scene, setScene] = useState<Scene>("menu");
-  const [multiplier, setMultiplier] = useState<number>(MULTIPLIERS[0]);
+  const [pairCount, setPairCount] = useState<number>(DEFAULT_PAIR_COUNT);
   const [initialDeck, setInitialDeck] = useState<Omit<CardData, "uid">[]>([]);
 
   const audioRef = useRef<AudioPlayer | null>(null);
@@ -30,23 +31,24 @@ export default function RhythmMemoryGame() {
     }
   }, []);
 
-  const totalCards = ALL_RHYTHMS.length * 2 * multiplier;
-
-  // ===== ゲーム開始 =====
   const startGame = useCallback(() => {
-    const names = ALL_RHYTHMS.map((r) => r.name);
-    const flatDeck = createDeck(names, multiplier);
-    setInitialDeck(flatDeck.map((name) => ({ id: name, name: NAME_LABEL[name] })));
+    // 保存しているリズムからランダムに出題する
+    const names = pickRandomRhythms(pairCount).map((r) => r.name);
+    const flatDeck = createDeck(names, 1);
+    setInitialDeck(
+      flatDeck.map((name) => ({ id: name, name: NAME_RHYTHM[name].label }))
+    );
     setScene("game");
-  }, [multiplier]);
+  }, [pairCount]);
 
   const quitToMenu = useCallback(() => {
     setScene("menu");
   }, []);
 
-  // カードをめくった瞬間にリズムを再生する（中身はrevealOnFlip=falseで隠したまま）
-  const handleFlip = useCallback((_index: number, value: string) => {
-    audioRef.current?.playRhythm(NAME_PATTERN[value]);
+  // めくった瞬間・揃ったあとのタップでリズムを再生する
+  // （中身は revealOnFlip=false で隠したまま）
+  const playRhythm = useCallback((card: CardData) => {
+    audioRef.current?.playRhythm(NAME_PATTERN[card.id]);
   }, []);
 
   return (
@@ -63,37 +65,71 @@ export default function RhythmMemoryGame() {
           カードをめくってドラムのリズムを聴き分け、<br />同じパターンのペアを揃えよう！
         </>
       }
-      introContent={<p>※ここにゲームの詳しいルールや紹介文が入ります。</p>}
-      menuControls={
+      introContent={
         <>
-          <p className="menu-label">各リズムの組数</p>
-          <div className="option-row">
-            {MULTIPLIERS.map((m) => (
-              <button
-                key={m}
-                className={`option-button ${m === multiplier ? "selected" : ""}`}
-                onClick={() => setMultiplier(m)}
-              >
-                ×{m}
-                <span className="option-sub">
-                  {m}組 / {m * 2}枚
-                </span>
-              </button>
-            ))}
+          <p className="intro-lead">
+            見た目の手がかりはゼロ。鳴ったリズムのパターンだけを頼りに、
+            同じリズムのカードを組み合わせる神経衰弱です。
+          </p>
+          <p>
+            収録しているリズムは{RHYTHM_COUNT}種類。8ステップのフレーズの中で
+            叩く位置が1つ違うだけのパターンも含まれているので、
+            「どこで鳴ったか」を体で覚えるのがポイントです。
+          </p>
+
+          <div className="intro-section">
+            <h3>遊び方</h3>
+            <ul>
+              <li>カードの種類数を{MIN_PAIR_COUNT}〜{MAX_PAIR_COUNT}種類の中から選びます。</li>
+              <li>STARTを押すと、選んだ種類数 × 2枚のカードが裏向きに並びます。</li>
+              <li>カードをめくるとリズムが再生されます。中身は表示されません。</li>
+              <li>もう1枚めくって、同じリズムならペア成立です。</li>
+              <li>ペアになったカードにだけ、リズムの番号が表示されます。</li>
+            </ul>
           </div>
 
+          <div className="intro-section">
+            <h3>音について</h3>
+            <ul>
+              <li>各リズムは1拍目が必ず鳴り、少し高い音で始まります。頭を目印にしましょう。</li>
+              <li>正解済みのカードもタップすれば、何度でもリズムを聞き直せます。</li>
+              <li>音が出る環境か、イヤホンでのプレイがおすすめです。</li>
+            </ul>
+          </div>
+
+          <div className="intro-section">
+            <h3>ゲーム中の操作</h3>
+            <ul>
+              <li>STOP … 一時停止します。タイムも止まり、盤面は見えなくなります。</li>
+              <li>Restart … 同じ設定でカードを配り直し、最初からやり直します。</li>
+              <li>Quit … ゲームをやめてこの設定画面に戻ります。</li>
+            </ul>
+          </div>
+        </>
+      }
+      menuControls={
+        <>
+          <p className="menu-label">カードの種類数</p>
+          <CountStepper
+            value={pairCount}
+            min={MIN_PAIR_COUNT}
+            max={MAX_PAIR_COUNT}
+            onChange={setPairCount}
+            unit="種"
+            sub={`全${RHYTHM_COUNT}種類からランダム`}
+            ariaLabel="カードの種類数"
+          />
+
           <p className="menu-total">
-            合計 <strong>{totalCards}</strong> 枚
-            <span className="menu-total-sub">
-              （8種類 × {multiplier}組 × 2）
-            </span>
+            合計 <strong>{pairCount * 2}</strong> 枚
+            <span className="menu-total-sub">（{pairCount}種類 × 2）</span>
           </p>
 
           <button
             className="start-button"
             onClick={startGame}
           >
-            開始
+            START
           </button>
         </>
       }
@@ -106,7 +142,8 @@ export default function RhythmMemoryGame() {
           matchDelayMs={GameConstants.CARD_FLIP_DELAY}
           revealOnFlip={false}
           frontIcon="🥁"
-          onFlip={handleFlip}
+          onFlip={playRhythm}
+          onReplay={playRhythm}
           onQuit={quitToMenu}
         />
       )}

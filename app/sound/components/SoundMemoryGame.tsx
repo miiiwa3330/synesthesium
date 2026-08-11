@@ -130,8 +130,8 @@ export default function SoundMemoryGame() {
   }, []);
 
   // カードをめくった瞬間に音を再生する（中身はrevealOnFlip=falseで隠したまま）
-  const handleFlip = useCallback((_index: number, value: string) => {
-    audioRef.current?.playTone(NAME_FREQ[value]);
+  const handleFlip = useCallback((card: CardData) => {
+    audioRef.current?.playTone(NAME_FREQ[card.id]);
   }, []);
 
   return (
@@ -148,7 +148,47 @@ export default function SoundMemoryGame() {
           カードをめくってドレミファソラシドの音を聴き分け、<br />同じ音階のペアを揃えよう！
         </>
       }
-      introContent={<p>※ここにゲームの詳しいルールや紹介文が入ります。</p>}
+      introContent={
+        <>
+          <p className="intro-lead">
+            見た目ではなく「音」だけを頼りに、同じ高さの音のペアを探す神経衰弱です。
+          </p>
+          <p>
+            カードをめくると音が鳴りますが、中身は表示されません。
+            正解のペアを当てるまで、どのカードがどの音だったかは耳と記憶だけが頼りです。
+            絶対音感が無くても、高い・低いの差を手がかりに十分楽しめます。
+          </p>
+
+          <div className="intro-section">
+            <h3>遊び方</h3>
+            <ul>
+              <li>鍵盤をタップ／なぞって、出題する音を選びます（3オクターブ・36音から自由に）。</li>
+              <li>各音の組数を選ぶと、同じ音が「組数 × 2枚」ぶん配られます。</li>
+              <li>STARTを押すと、伏せられたカードが並びます。</li>
+              <li>カードをめくると音が鳴ります。もう1枚めくって同じ音ならペア成立です。</li>
+              <li>ペアになったカードだけ、音階名が表示されます。</li>
+            </ul>
+          </div>
+
+          <div className="intro-section">
+            <h3>ゲーム中の操作</h3>
+            <ul>
+              <li>STOP … 一時停止します。タイムも止まり、盤面は見えなくなります。</li>
+              <li>Restart … 同じ設定でカードを配り直し、最初からやり直します。</li>
+              <li>Quit … ゲームをやめてこの設定画面に戻ります。</li>
+            </ul>
+          </div>
+
+          <div className="intro-section">
+            <h3>上達のコツ</h3>
+            <ul>
+              <li>まずはドレミファソラシド（白鍵8音）だけで、離れた音から覚えるのがおすすめです。</li>
+              <li>慣れてきたら黒鍵を混ぜると、半音差の聴き分けが必要になり一気に難しくなります。</li>
+              <li>音量が出せる環境か、イヤホンでのプレイが快適です。</li>
+            </ul>
+          </div>
+        </>
+      }
       menuControls={
         <>
           <p className="menu-label">音の種類（鍵盤をなぞって選択）</p>
@@ -214,7 +254,7 @@ export default function SoundMemoryGame() {
             onClick={startGame}
             disabled={noteCount === 0}
           >
-            開始
+            START
           </button>
         </>
       }
@@ -229,6 +269,9 @@ export default function SoundMemoryGame() {
           frontIcon="♪"
           onFlip={handleFlip}
           onQuit={quitToMenu}
+          // 音を聴き分けるモードは、カード同士が詰まっていると
+          // 「どれを聴いたか」を見失いやすいので余白を広めに取る
+          gapScale={2.2}
         />
       )}
     </GameLayout>

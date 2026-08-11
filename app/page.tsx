@@ -6,20 +6,30 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import styles from "./page.module.css";
 
-const games = [
-  { name: "野菜", desc: "8種類の野菜カードのペアを揃える", url: "/vegetable", emoji: "🥬", size: "size2x2" },
+type GameCard = {
+  name: string;
+  desc: string;
+  url: string;
+  emoji: string;
+  size: string;
+  // 準備中のゲーム。カードにバッジを出し、プレイ導線は塞ぐ。
+  comingSoon?: boolean;
+};
+
+const games: GameCard[] = [
+  { name: "野菜", desc: "26種類の野菜カードから、好きな枚数でペアを揃える", url: "/vegetable", emoji: "🥬", size: "size2x2" },
   { name: "音階", desc: "ピアノの音を聴き分けて同じ音程のペアを揃える", url: "/sound", emoji: "🎵", size: "size2x1" },
-  { name: "色覚", desc: "似たような色のペアを見分ける", url: "/color", emoji: "🎨", size: "size1x1" },
-  { name: "言語", desc: "日本語と英語の単語ペアを見つける", url: "/language", emoji: "🌏", size: "size1x1" },
-  { name: "モールス", desc: "ひらがなとモールス信号のペアを見つける", url: "/morse", emoji: "📡", size: "size2x1" },
-  { name: "リズム感", desc: "リズムを聴いて同じパターンのペアを見つける", url: "/rhythm", emoji: "🥁", size: "size3x1" },
-  { name: "知識", desc: "雑学問題と答えのペアを見つける", url: "/knowledge", emoji: "📚", size: "size2x1" }
+  { name: "色覚", desc: "10種類の代表色から選んで、微妙な色の違いを見分ける", url: "/color", emoji: "🎨", size: "size1x1" },
+  { name: "言語", desc: "6言語から2つ選び、同じ意味の単語ペアを発音付きで探す", url: "/language", emoji: "🌏", size: "size1x1" },
+  { name: "モールス", desc: "点と線＋音のモールス信号と、日本語の文字を合わせる", url: "/morse", emoji: "📡", size: "size2x1" },
+  { name: "リズム感", desc: "50種類のリズムを聴いて同じパターンのペアを見つける", url: "/rhythm", emoji: "🥁", size: "size3x1" },
+  { name: "知識", desc: "雑学問題と答えのペアを見つける（準備中）", url: "/knowledge", emoji: "📚", size: "size2x1", comingSoon: true }
 ];
 
 export default function Home() {
-  const [selectedGame, setSelectedGame] = useState<typeof games[0] | null>(null);
+  const [selectedGame, setSelectedGame] = useState<GameCard | null>(null);
 
-  const handleCardClick = (game: typeof games[0]) => {
+  const handleCardClick = (game: GameCard) => {
     setSelectedGame(game);
   };
 
@@ -64,15 +74,19 @@ export default function Home() {
                     <h2 className={styles.cardTitle}>{game.name}</h2>
                     <p className={styles.cardDesc}>{game.desc}</p>
                   </div>
-                  {/* 矢印は直接遷移（イベント伝播を停止） */}
-                  <Link 
-                    href={game.url} 
-                    className={styles.arrow}
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`${game.name}ゲームを開始する`}
-                  >
-                    →
-                  </Link>
+                  {game.comingSoon ? (
+                    <span className={styles.comingSoonTag}>COMING SOON</span>
+                  ) : (
+                    /* 矢印は直接遷移（イベント伝播を停止） */
+                    <Link
+                      href={game.url}
+                      className={styles.arrow}
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`${game.name}ゲームを開始する`}
+                    >
+                      →
+                    </Link>
+                  )}
                 </div>
               </div>
             );
@@ -97,7 +111,7 @@ export default function Home() {
             <p className={styles.popupDesc}>{selectedGame.desc}</p>
             <div className={styles.popupActions}>
               <Link href={selectedGame.url} className={styles.popupPlayButton}>
-                ゲームをプレイする
+                {selectedGame.comingSoon ? "準備中のゲームを見る" : "ゲームをプレイする"}
               </Link>
             </div>
           </div>

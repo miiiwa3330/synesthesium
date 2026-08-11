@@ -1,0 +1,30 @@
+/* 点・線の大きさはカードの実寸(--card-w: GameBoardが実測して設定)に
+   比例させ、枚数を増やしてカードが小さくなっても比率を保つ。 */
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--card-w, 110px) * 0.035);
+  width: 100%;
+  color: var(--text, #111);
+}
+
+.dot,
+.dash {
+  display: block;
+  height: calc(var(--card-w, 110px) * 0.07);
+  min-height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.dot {
+  width: calc(var(--card-w, 110px) * 0.07);
+  min-width: 3px;
+}
+
+.dash {
+  width: calc(var(--card-w, 110px) * 0.14);
+  min-width: 6px;
+}
