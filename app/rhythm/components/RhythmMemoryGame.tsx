@@ -55,8 +55,7 @@ export default function RhythmMemoryGame() {
       themeVars={{
         "--accent": "#818cf8",
         "--accent-2": "#c084fc",
-        "--pink": "#f472b6",
-        "--grad-accent": "linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%)"
+        "--pink": "#f472b6"
       } as React.CSSProperties}
       title="リズム感神経衰弱"
       description={

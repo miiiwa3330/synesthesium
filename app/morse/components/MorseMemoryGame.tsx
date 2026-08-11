@@ -17,8 +17,7 @@ export default function MorseMemoryGame() {
       themeVars={{
         "--accent": "#00ff41",
         "--accent-2": "#008f11",
-        "--pink": "#003b00",
-        "--grad-accent": "linear-gradient(135deg, #00ff41 0%, #008f11 50%, #00ff41 100%)"
+        "--pink": "#003b00"
       } as React.CSSProperties}
       title="モールス神経衰弱"
       description="ひらがなとモールス信号のペアを見つけよう！"

@@ -27,7 +27,7 @@
 - カード表示: `GameBoard` `revealOnFlip={false}` `frontIcon="♪"` `theme="sound"`。めくった直後は `Card.tsx` の「聴取中」表示（波形アニメーション）になり、揃うまで音名は見えない
 - 状態管理: `lib/useMemoryMatch.ts`（`GameBoard`が内部で保持。`flipDelayMs`/`matchDelayMs` とも `GameConstants.CARD_FLIP_DELAY`=600msを明示的に指定し、一致も不一致も同じ待ち時間という従来の挙動を維持）
 - 音声再生: `AudioPlayer`（`app/sound/lib/game.ts`）が Web Audio API の `OscillatorNode` でサイン波を鳴らす。1音あたり `TONE_DURATION`=0.3秒、`TONE_AMPLITUDE`=0.3。`GameBoard` の `onFlip` コールバック経由でカードをめくった瞬間に再生
-- テーマ: `GameLayout` の `themeVars`（メニュー画面のボタン等）でパープル〜ピンク系グラデーションを指定。カード自体の配色は全モード共通（`theme="sound"` は現状カードの見た目には影響しない。globals.cssの`--theme-*`変数群は未使用のdead CSSのため）
+- テーマ: `GameLayout` の `themeVars`（メニュー画面のボタン等）で `--accent` にインディゴ系の単色を指定。カード自体の配色は全モード共通（`theme="sound"` は現状カードの見た目には影響しない。globals.cssの`--theme-*`変数群は未使用のdead CSSのため）
 - OGP画像: `app/sound/opengraph-image.tsx`
 
 ## ブラッシュアップメモ

@@ -17,8 +17,7 @@ export default function ColorMemoryGame() {
       themeVars={{
         "--accent": "#ff9a9e",
         "--accent-2": "#fecfef",
-        "--pink": "#a1c4fd",
-        "--grad-accent": "linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%)"
+        "--pink": "#a1c4fd"
       } as React.CSSProperties}
       title="色覚神経衰弱"
       description="微妙な色の違いを見分ける神経衰弱に挑戦しよう！"

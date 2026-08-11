@@ -17,8 +17,7 @@ export default function KnowledgeMemoryGame() {
       themeVars={{
         "--accent": "#ffd700",
         "--accent-2": "#ffb300",
-        "--pink": "#ff8f00",
-        "--grad-accent": "linear-gradient(135deg, #ffd700 0%, #ffb300 50%, #ff8f00 100%)"
+        "--pink": "#ff8f00"
       } as React.CSSProperties}
       title="知識神経衰弱"
       description="8種類の雑学問題と答えのペアを見つけよう！"

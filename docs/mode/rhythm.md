@@ -34,7 +34,7 @@
 - カード表示: `GameBoard` `revealOnFlip={false}` `frontIcon="🥁"` `theme="rhythm"`。めくった直後は「聴取中」表示になり、揃うまで名前は見えない
 - 状態管理: `lib/useMemoryMatch.ts`（`GameBoard`が内部で保持。`flipDelayMs`/`matchDelayMs` とも `GameConstants.CARD_FLIP_DELAY`=600msを明示的に指定）
 - 音声再生: `AudioPlayer.playRhythm()`（`app/rhythm/lib/game.ts`）が、パターン配列の各タイミングでパーカッシブなクリック音（周波数を150Hzから40Hzへ急減衰させるsine波）を鳴らす。`GameBoard` の `onFlip` コールバック経由でカードをめくった瞬間に再生
-- テーマ: `GameLayout` の `themeVars`（メニュー画面のボタン等）でインディゴ〜パープル〜ピンク系グラデーションを指定。カード自体の配色は全モード共通
+- テーマ: `GameLayout` の `themeVars`（メニュー画面のボタン等）で `--accent` にインディゴ系の単色を指定。カード自体の配色は全モード共通
 - OGP画像: `app/rhythm/opengraph-image.tsx`
 
 ## ブラッシュアップメモ

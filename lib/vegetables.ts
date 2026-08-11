@@ -33,3 +33,10 @@ export const VEGETABLES: Vegetable[] = [
   { id: "turumurasaki", file: "vegetable/turumurasaki.webp", name: "つるむらさき" },
   { id: "itarianpaseri", file: "vegetable/itariannpaseri.webp", name: "イタリアンパセリ" },
 ];
+
+// メニュー画面で選べる「カードの種類数（組数）」の範囲。
+// 上限は VEGETABLES の件数に連動するので、野菜を追加すれば自動で広がる。
+export const MIN_PAIR_COUNT = 1;
+export const MAX_PAIR_COUNT = VEGETABLES.length;
+// 初期選択値。全種類（＝これまでの既定）から始める。
+export const DEFAULT_PAIR_COUNT = MAX_PAIR_COUNT;

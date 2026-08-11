@@ -17,8 +17,7 @@ export default function LanguageMemoryGame() {
       themeVars={{
         "--accent": "#d4a373",
         "--accent-2": "#faedcd",
-        "--pink": "#e9edc9",
-        "--grad-accent": "linear-gradient(135deg, #d4a373 0%, #faedcd 50%, #e9edc9 100%)"
+        "--pink": "#e9edc9"
       } as React.CSSProperties}
       title="言語神経衰弱"
       description="日本語と英語の単語ペアを見つけよう！"
