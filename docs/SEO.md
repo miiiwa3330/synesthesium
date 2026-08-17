@@ -3,14 +3,14 @@
 Google 検索に載せるための手順です。
 **コード対応（①）は完了済み。検索に載せるには ②〜⑥ の手動作業が必要です。**
 
-> 📍 本番URL: `lib/site.ts` の `siteUrl` が正典（`https://synesthesium-card-game.miiiwa.workers.dev`）
+> 📍 本番URL: `lib/site.ts` の `siteUrl` が正典（`https://synesthesium.miiiwa.workers.dev`）
 > ホスティング: **Cloudflare Workers（Static Assets / `output: "export"` の静的書き出し）**
-> `wrangler.jsonc` の Worker名も `synesthesium-card-game` に統一済み（旧名 `vegetable-card-game`
-> からの移行）。
+> `wrangler.jsonc` の Worker名も `synesthesium` に統一済み（旧名 `vegetable-card-game` →
+> `synesthesium-card-game` → `synesthesium` の順で移行）。
 >
 > ⚠️ **初回デプロイ時の注意**: Worker名を変更すると `wrangler deploy` は
-> **新しいWorker** `synesthesium-card-game` を作成する（既存の `vegetable-card-game`
-> Workerは自動的には消えない）。旧Workerが本番稼働中だった場合は、
+> **新しいWorker** `synesthesium` を作成する（既存の `synesthesium-card-game` や
+> `memory-card-game` Workerは自動的には消えない）。旧Workerが本番稼働中だった場合は、
 > Cloudflareダッシュボードで旧Workerを削除するか、新URLへリダイレクトを設定すること
 > （下記③参照）。
 
