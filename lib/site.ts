@@ -5,7 +5,7 @@
 // 現在: Cloudflare Workers（Static Assets）の本番ドメイン
 // （Cloudflare ダッシュボード → Workers & Pages → 該当 Worker の URL）
 // 独自ドメインを割り当てたら、その値に変更すること。
-export const siteUrl = "https://synesthesium.miiiwa.workers.dev";
+export const siteUrl = "https://synesthesium.miiiwa.com";
 
 export const siteName = "Synesthesium | 感覚を刺激する神経衰弱コレクション";
 
