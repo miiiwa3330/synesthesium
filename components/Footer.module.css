@@ -43,6 +43,25 @@
   color: #666;
 }
 
+.socialLinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  transition: color 0.2s ease;
+}
+
+.socialLink:hover {
+  color: #000;
+}
+
 /* ── Links Section ── */
 .linksSection {
   display: flex;
